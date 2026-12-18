@@ -1,4 +1,5 @@
 <!doctype html><html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Firarv1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font:15px Arial}
@@ -2153,6 +2154,21 @@ body.viewer #checkResults,
 body.viewer #backupHint,
 body.viewer .coupon-manage,
 body.viewer .coupon-tools{display:none !important}
+/* Telefon görünümü */
+@media(max-width:700px){
+  body{padding:0 10px}
+  h1{font-size:30px}
+  .live-strip{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .live-strip::-webkit-scrollbar{display:none}
+  .live-strip > *{flex:0 0 auto;white-space:nowrap}
+  .coupon-filter .filter-chip,
+  .an-periods .filter-chip{width:auto !important}
+}
 </style>
 <h1>Firarv1 <small>kupon takip paneli</small></h1>
 
@@ -2275,7 +2291,7 @@ const $=id=>document.getElementById(id);
 const FIRAR_CLOUD={
   apiKey:"AIzaSyAIXSdUA2MHX5j2bF59AMt7AWw6MDcKx8g",
   dbUrl:"https://firarv1-default-rtdb.europe-west1.firebasedatabase.app",
-  siteUrl:""
+  siteUrl:"https://parlakfatih580-alt.github.io/firar/"
 };
 /* Siteden (internet adresinden) açılınca izleme modu */
 const FIRAR_VIEWER=/^https?:$/.test(location.protocol);
