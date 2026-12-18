@@ -1,0 +1,6330 @@
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<title>Firarv1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font:15px Arial}
+h1,.box{max-width:1100px;margin:15px auto}.box{background:#121c2d;border:1px solid #2b3b57;border-radius:14px;padding:18px}
+input,select,button{padding:10px;margin:4px;border-radius:8px;border:1px solid #344866;background:#18263d;color:white}
+button{background:#2563eb;cursor:pointer}.item,.coupon{padding:12px;margin:8px 0;background:#18263d;border-radius:10px}
+#saved{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.site{padding:14px;border-radius:12px;border-left:5px solid #3b82f6;background:#101a2b}
+.mega{border-color:#19c37d}.odeon{border-color:#f59e0b}.pusula{border-color:#a855f7}.ege{border-color:#14b8a6}
+@media(max-width:700px){#saved{grid-template-columns:1fr}input,select,button{width:calc(100% - 8px)}}
+.site,
+.mega,
+.odeon,
+.pusula,
+.ege{
+  border-left:6px solid #3b82f6;
+}
+
+.mega{
+  border-left-color:#19c37d !important;
+  box-shadow:0 0 16px #19c37d33;
+}
+
+.odeon{
+  border-left-color:#f59e0b !important;
+  box-shadow:0 0 16px #f59e0b33;
+}
+
+.pusula{
+  border-left-color:#a855f7 !important;
+  box-shadow:0 0 16px #a855f733;
+}
+
+.ege{
+  border-left-color:#14b8a6 !important;
+  box-shadow:0 0 16px #14b8a633;
+}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+.stat-card{
+  padding:16px;
+  border-radius:14px;
+  border:1px solid #30415d;
+  background:linear-gradient(145deg,#18263d,#101a2b);
+}
+
+.stat-label{
+  color:#9eacc2;
+  font-size:13px;
+}
+
+.stat-value{
+  display:block;
+  margin-top:7px;
+  font-size:24px;
+  font-weight:bold;
+}
+
+.stat-blue{border-left:5px solid #3b82f6}
+.stat-green{border-left:5px solid #19c37d}
+.stat-orange{border-left:5px solid #f59e0b}
+.stat-purple{border-left:5px solid #a855f7}
+
+.status-chart{
+  display:flex;
+  height:18px;
+  margin-top:18px;
+  overflow:hidden;
+  border-radius:10px;
+  background:#263650;
+}
+
+.chart-win{background:#19c37d}
+.chart-loss{background:#ef4444}
+.chart-wait{background:#f59e0b}
+.chart-cancel{background:#64748b}
+
+@media(max-width:750px){
+  .summary-grid{grid-template-columns:repeat(2,1fr)}
+}
+/* Site gruplarında kuponları yan yana göster */
+#saved{
+  display:block;
+}
+
+.site,
+.mega,
+.odeon,
+.pusula,
+.ege{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  padding:14px;
+  margin:14px auto;
+  border-radius:14px;
+  background:#101a2b;
+}
+
+.site h3,
+.mega h3,
+.odeon h3,
+.pusula h3,
+.ege h3{
+  grid-column:1 / -1;
+  margin:0 0 2px;
+}
+
+.coupon{
+  margin:0;
+  min-width:0;
+  border:1px solid #30415d;
+  background:linear-gradient(145deg,#18263d,#101a2b);
+  box-shadow:0 5px 14px #0003;
+}
+
+.coupon select{
+  max-width:100%;
+}
+
+.coupon button{
+  font-size:13px;
+  padding:8px 12px;
+}
+
+.coupon a{
+  color:#7db7ff;
+  font-size:13px;
+}
+
+@media(max-width:950px){
+  .site,
+  .mega,
+  .odeon,
+  .pusula,
+  .ege{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px){
+  .site,
+  .mega,
+  .odeon,
+  .pusula,
+  .ege{
+    grid-template-columns:1fr;
+  }
+}
+.match-list[hidden]{
+  display:none !important;
+}
+
+.toggle-matches{
+  display:block;
+  width:100%;
+  margin:10px 0;
+}
+/* Kompakt genel özet */
+.summary-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin-top:10px;
+}
+
+.stat-card{
+  min-height:82px;
+  padding:10px 12px;
+  border-radius:10px;
+}
+
+.stat-label{
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.stat-value{
+  margin-top:5px;
+  font-size:18px;
+  line-height:1.2;
+}
+
+.status-chart{
+  height:12px;
+  margin-top:10px;
+}
+
+@media(max-width:750px){
+  .summary-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+
+  .stat-card{
+    min-height:72px;
+    padding:9px;
+  }
+
+  .stat-value{
+    font-size:16px;
+  }
+}
+/* Üst alanı kompaktlaştır */
+body > .box{
+  margin-top:8px;
+  margin-bottom:8px;
+  padding:12px 14px;
+}
+
+body > .box h3{
+  margin:0 0 7px;
+  font-size:16px;
+}
+
+body > .box input,
+body > .box select,
+body > .box button{
+  padding:8px 10px;
+  margin:3px;
+}
+
+body > .box input{
+  max-width:330px;
+}
+
+#key{
+  max-width:220px;
+}
+
+#msg{
+  font-size:12px;
+  color:#8fe0b8;
+}
+
+#teams,
+#games,
+#matchSearchResults,
+#chosen,
+#sofaImportMessage{
+  margin-top:6px;
+}
+
+#matchSearchBox,
+#sofaImportBox{
+  padding:10px 14px;
+}
+
+#matchSearchBox h3,
+#sofaImportBox h3{
+  margin-bottom:5px;
+  font-size:15px;
+}
+
+#matchSearchBox input,
+#sofaImportBox input{
+  max-width:280px;
+}
+
+#games:empty,
+#teams:empty{
+  display:none;
+}
+
+@media(max-width:700px){
+  body > .box{
+    padding:10px;
+  }
+
+  body > .box input{
+    max-width:none;
+  }
+}
+/* Üst alan: kompakt araç çubuğu */
+body > .box:has(#key),
+body > .box:has(#team),
+body > .box:has(#matchSearchBox),
+body > .box:has(#sofaImportBox){
+  padding:10px 14px;
+  margin:7px auto;
+  border-radius:10px;
+}
+
+body > .box:has(#key){
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+body > .box:has(#key) input{
+  width:210px;
+  margin:0;
+}
+
+body > .box:has(#key) button{
+  margin:0;
+}
+
+body > .box:has(#team),
+body > .box:has(#matchSearchBox),
+body > .box:has(#sofaImportBox){
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+body > .box:has(#team) h3,
+body > .box:has(#matchSearchBox) h3,
+body > .box:has(#sofaImportBox) h3{
+  width:100%;
+  margin:0 0 3px;
+  font-size:14px;
+}
+
+body > .box:has(#team) input,
+body > .box:has(#matchSearchBox) input,
+body > .box:has(#sofaImportBox) input{
+  margin:0;
+  max-width:300px;
+}
+
+body > .box:has(#team) button,
+body > .box:has(#matchSearchBox) button,
+body > .box:has(#sofaImportBox) button{
+  margin:0;
+  padding:8px 12px;
+}
+
+body > .box:has(#team) #teams,
+body > .box:has(#matchSearchBox) #matchSearchResults,
+body > .box:has(#sofaImportBox) #sofaImportMessage{
+  flex-basis:100%;
+  margin-top:4px;
+}
+
+body > .box:has(#games){
+  padding:12px 14px;
+  margin-top:7px;
+}
+
+body > .box:has(#games) h3{
+  margin:0 0 6px;
+  font-size:15px;
+}
+
+@media(max-width:700px){
+  body > .box:has(#key),
+  body > .box:has(#team),
+  body > .box:has(#matchSearchBox),
+  body > .box:has(#sofaImportBox){
+    display:block;
+  }
+
+  body > .box:has(#key) input,
+  body > .box:has(#team) input,
+  body > .box:has(#matchSearchBox) input{
+    width:calc(100% - 8px);
+    max-width:none;
+  }
+}
+/* Üst alan için kesin kompakt düzen */
+h1{
+  margin:10px auto;
+  font-size:24px;
+}
+
+#key{
+  width:210px;
+}
+
+#team,
+#matchSearchInput{
+  width:270px;
+}
+
+#sofaImportBox,
+#matchSearchBox{
+  max-width:1100px;
+  padding:10px 14px;
+  margin:7px auto;
+}
+
+#matchSearchBox h3,
+#sofaImportBox h3{
+  display:inline-block;
+  width:auto;
+  margin:0 8px 0 0;
+  font-size:15px;
+}
+
+#matchSearchBox input,
+#sofaImportBox input,
+#matchSearchBox button,
+#sofaImportBox button{
+  margin:2px;
+  padding:8px 10px;
+}
+
+#matchSearchResults,
+#sofaImportMessage{
+  margin-top:6px;
+}
+
+body > .box{
+  margin-top:7px;
+  margin-bottom:7px;
+  padding:12px 14px;
+}
+
+body > .box:has(#key),
+body > .box:has(#team){
+  min-height:0;
+  padding:10px 14px;
+}
+
+body > .box:has(#team) #teams{
+  margin-top:6px;
+}
+
+@media(max-width:700px){
+  #key,
+  #team,
+  #matchSearchInput{
+    width:calc(100% - 8px);
+  }
+
+  #matchSearchBox h3,
+  #sofaImportBox h3{
+    display:block;
+    margin-bottom:5px;
+  }
+}
+.summary-grid{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+
+@media(max-width:900px){
+  .summary-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px){
+  .summary-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+.robo{
+  border-left-color:#ef4444 !important;
+  box-shadow:0 0 16px #ef444433;
+}
+
+.pin{
+  border-left-color:#86efac !important;
+  box-shadow:0 0 16px #86efac33;
+}
+
+.ola{
+  border-left-color:#a855f7 !important;
+  box-shadow:0 0 16px #a855f733;
+}
+
+.malt{
+  border-left-color:#f97316 !important;
+  box-shadow:0 0 16px #f9731633;
+}
+
+.duman{
+  border-left-color:#4d7c0f !important;
+  box-shadow:0 0 16px #4d7c0f33;
+}
+/* Site grup başlıkları */
+.site h3{
+  color:#60a5fa;
+}
+
+.mega h3{
+  color:#19c37d;
+}
+
+.odeon h3{
+  color:#f59e0b;
+}
+
+.pusula h3{
+  color:#a855f7;
+}
+
+.ege h3{
+  color:#14b8a6;
+}
+
+.robo h3{
+  color:#ef4444;
+}
+
+.pin h3{
+  color:#86efac;
+}
+
+.ola h3{
+  color:#a855f7;
+}
+
+.malt h3{
+  color:#f97316;
+}
+
+.duman h3{
+  color:#84cc16;
+}
+.match-live{
+  border-left-color:#38bdf8 !important;
+  background:#12344a !important;
+}
+.coupon.coupon-lost{
+  background:linear-gradient(145deg,#5b2028,#32151b);
+  border:1px solid #ef4444;
+  box-shadow:0 0 16px #ef444455;
+}
+
+.coupon.coupon-won{
+  background:linear-gradient(145deg,#174d3b,#102f27);
+  border:1px solid #19c37d;
+  box-shadow:0 0 16px #19c37d44;
+}
+
+.coupon.coupon-waiting{
+  background:linear-gradient(145deg,#51421e,#302914);
+  border:1px solid #f59e0b;
+  box-shadow:0 0 16px #f59e0b44;
+}
+
+.coupon.coupon-cancelled{
+  background:linear-gradient(145deg,#374151,#252b35);
+  border:1px solid #64748b;
+}
+.yekbet{
+  border-left-color:#3b82f6 !important;
+  box-shadow:0 0 16px #3b82f633;
+}
+
+.yekbet h3{
+  color:#60a5fa;
+}
+.yekbet{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  padding:14px;
+  margin:14px auto;
+  border-radius:14px;
+  background:#101a2b;
+  border-left:6px solid #3b82f6 !important;
+  box-shadow:0 0 16px #3b82f633;
+}
+
+.yekbet h3{
+  grid-column:1 / -1;
+  margin:0 0 2px;
+  color:#60a5fa;
+}
+
+@media(max-width:950px){
+  .yekbet{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px){
+  .yekbet{
+    grid-template-columns:1fr;
+  }
+}
+.robo,
+.pin,
+.ola,
+.malt,
+.duman,
+.yekbet{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  padding:14px;
+  margin:14px auto;
+  border-radius:14px;
+  background:#101a2b;
+}
+
+.robo h3,
+.pin h3,
+.ola h3,
+.malt h3,
+.duman h3,
+.yekbet h3{
+  grid-column:1 / -1;
+  margin:0 0 2px;
+}
+
+/* Site renkleri korunsun */
+.robo{
+  border-left:6px solid #ef4444 !important;
+}
+
+.pin{
+  border-left:6px solid #86efac !important;
+}
+
+.ola{
+  border-left:6px solid #a855f7 !important;
+}
+
+.malt{
+  border-left:6px solid #f97316 !important;
+}
+
+.duman{
+  border-left:6px solid #4d7c0f !important;
+}
+
+.yekbet{
+  border-left:6px solid #3b82f6 !important;
+}
+
+@media(max-width:950px){
+  .robo,
+  .pin,
+  .ola,
+  .malt,
+  .duman,
+  .yekbet{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px){
+  .robo,
+  .pin,
+  .ola,
+  .malt,
+  .duman,
+  .yekbet{
+    grid-template-columns:1fr;
+  }
+}
+.section-title{
+  margin:22px 0 10px;
+  color:#dbeafe;
+  font-size:17px;
+}
+
+.report-table{
+  overflow-x:auto;
+  margin-top:12px;
+  border:1px solid #30415d;
+  border-radius:12px;
+}
+
+.report-table table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+
+.report-table th,
+.report-table td{
+  padding:11px 12px;
+  text-align:left;
+  border-bottom:1px solid #263650;
+}
+
+.report-table th{
+  color:#9eacc2;
+  background:#18263d;
+  font-size:12px;
+  font-weight:normal;
+}
+
+.report-table td{
+  color:#edf4ff;
+}
+
+.report-table tr:last-child td{
+  border-bottom:0;
+}
+
+.profit-positive{
+  color:#19c37d !important;
+  font-weight:bold;
+}
+
+.profit-negative{
+  color:#ef4444 !important;
+  font-weight:bold;
+}
+
+@media(max-width:650px){
+  .report-table table{
+    min-width:560px;
+  }
+}
+.stat-red{
+  border-left:5px solid #ef4444;
+}
+
+.stat-value.profit-positive{
+  color:#19c37d;
+}
+
+.stat-value.profit-negative{
+  color:#ef4444;
+}
+.site-report-name{
+  font-weight:bold;
+}
+
+.site-report-name.mega{color:#19c37d}
+.site-report-name.odeon{color:#f59e0b}
+.site-report-name.pusula{color:#a855f7}
+.site-report-name.ege{color:#14b8a6}
+.site-report-name.robo{color:#ef4444}
+.site-report-name.pin{color:#86efac}
+.site-report-name.ola{color:#c084fc}
+.site-report-name.malt{color:#f97316}
+.site-report-name.duman{color:#84cc16}
+.site-report-name.yekbet{color:#60a5fa}
+.site-report-name.site{color:#60a5fa}
+
+.report-total td{
+  background:#18263d;
+  font-weight:bold;
+  border-top:2px solid #3b82f6;
+}
+.edit-coupon{
+  background:#7c3aed;
+}
+
+.delete-coupon{
+  background:#b91c1c;
+}
+
+.edit-coupon:hover{
+  background:#8b5cf6;
+}
+
+.delete-coupon:hover{
+  background:#dc2626;
+}
+.tabbar{
+  max-width:1100px;
+  margin:10px auto;
+  display:flex;
+  gap:8px;
+}
+
+.tabbar button{
+  flex:1;
+  margin:0;
+}
+
+.tab-active{
+  background:#19c37d;
+  color:#07130e;
+}
+
+.sofa-tab-box{
+  max-width:1100px;
+  margin:10px auto;
+}
+
+.sofa-match{
+  padding:10px;
+  margin:8px 0;
+  border:1px solid #30415d;
+  border-radius:10px;
+  background:#101a2b;
+}
+
+.recent-match{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:9px;
+  margin:6px 0;
+  background:#18263d;
+  border-radius:8px;
+}
+.date-controls{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:8px 0 12px;
+}
+
+.date-controls button{
+  margin:0;
+  padding:8px 11px;
+}
+
+.date-controls input{
+  margin:0;
+  padding:8px 10px;
+}
+
+@media(max-width:600px){
+  .date-controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+
+  .date-controls input{
+    width:100%;
+  }
+
+  .date-controls button{
+    width:100%;
+  }
+}
+.coupon-input-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:8px 0;
+}
+
+.money-input,
+.odd-input{
+  position:relative;
+  display:block;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid #30415d;
+  background:#101a2b;
+}
+
+.money-input{
+  border-left:5px solid #3b82f6;
+}
+
+.odd-input{
+  border-left:5px solid #a855f7;
+}
+
+.money-input span,
+.odd-input span{
+  display:block;
+  margin-bottom:5px;
+  color:#dbeafe;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.money-input input,
+.odd-input input{
+  width:100%;
+  margin:0;
+  padding-right:45px;
+  font-size:18px;
+  font-weight:bold;
+}
+
+.money-input small,
+.odd-input small{
+  position:absolute;
+  right:18px;
+  bottom:16px;
+  color:#9eacc2;
+}
+
+.possible-box{
+  margin:12px 0;
+  padding:14px;
+  text-align:center;
+  border:1px solid #19c37d;
+  border-radius:12px;
+  background:linear-gradient(145deg,#174d3b,#102f27);
+  box-shadow:0 0 18px #19c37d33;
+}
+
+.possible-box span{
+  display:block;
+  color:#a7f3d0;
+  font-size:12px;
+  letter-spacing:1px;
+}
+
+.possible-box strong{
+  display:block;
+  margin-top:5px;
+  color:#19c37d;
+  font-size:26px;
+}
+
+@media(max-width:600px){
+  .coupon-input-row{
+    grid-template-columns:1fr;
+  }
+}
+.coupon-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:10px;
+}
+
+.coupon-head small{
+  color:#9eacc2;
+  font-size:11px;
+}
+
+.coupon-status{
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:bold;
+}
+
+.status-kazandı{
+  color:#a7f3d0;
+  background:#166534;
+}
+
+.status-kaybetti{
+  color:#fecaca;
+  background:#991b1b;
+}
+
+.status-bekliyor{
+  color:#fef3c7;
+  background:#92400e;
+}
+
+.status-iptal{
+  color:#e2e8f0;
+  background:#475569;
+}
+
+.coupon-info{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  margin-bottom:10px;
+}
+
+.coupon-info > div{
+  padding:8px;
+  border-radius:8px;
+  background:#101a2b;
+}
+
+.coupon-info small{
+  display:block;
+  color:#9eacc2;
+  font-size:11px;
+}
+
+.coupon-info b{
+  display:block;
+  margin-top:4px;
+  font-size:15px;
+}
+
+.coupon-note{
+  display:block;
+  margin:7px 0;
+  color:#cbd5e1;
+}
+
+.edit-coupon,
+.delete-coupon{
+  margin-top:8px;
+}
+
+@media(max-width:600px){
+  .coupon-info b{
+    font-size:13px;
+  }
+
+  .coupon-info{
+    gap:5px;
+  }
+}
+.coupon-info > div:nth-child(3) b{
+  color:#19c37d;
+}
+
+/* ===== Firar v2 tasarım ===== */
+body{
+  background:radial-gradient(1200px 600px at 50% -250px,#17284a 0%,#0b1220 62%) fixed,#0b1220;
+  font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;
+}
+
+h1{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  font-size:26px;
+  letter-spacing:.3px;
+  margin:16px auto 10px;
+}
+
+h1 small{
+  font-size:13px;
+  font-weight:400;
+  color:#7f8ea8;
+}
+
+.box{
+  border-color:#22314c;
+  background:#101a2b;
+}
+
+body > .box h3{
+  color:#e2e8f0;
+  letter-spacing:.2px;
+}
+
+/* Sekmeler */
+.tabbar{
+  background:#0f1828;
+  border:1px solid #22314c;
+  border-radius:12px;
+  padding:5px;
+}
+
+.tabbar button{
+  background:transparent;
+  border:0;
+  color:#9eacc2;
+  padding:9px;
+  font-weight:600;
+}
+
+.tabbar button.tab-active{
+  background:#19c37d;
+  color:#07130e;
+}
+
+/* Rakamlar hizalı */
+.stat-value,
+.coupon-info b,
+.report-table td,
+.live-chip{
+  font-variant-numeric:tabular-nums;
+}
+
+/* Canlı şerit */
+.live-strip{
+  max-width:1100px;
+  margin:8px auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border:1px solid #0ea5e955;
+  background:#0b1d2c;
+  border-radius:12px;
+}
+
+.live-strip:empty,
+.live-strip[hidden]{
+  display:none;
+}
+
+.live-title{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:#04121c;
+  background:#38bdf8;
+  padding:3px 8px;
+  border-radius:6px;
+}
+
+.live-chip{
+  font-size:13px;
+  color:#dbeafe;
+  background:#12344a;
+  padding:5px 11px;
+  border-radius:999px;
+}
+
+/* Özet */
+.status-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  margin-top:8px;
+  font-size:12px;
+}
+
+.status-legend span::before{
+  content:"";
+  display:inline-block;
+  width:8px;
+  height:8px;
+  margin-right:6px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+.lg-win{color:#4ade80}
+.lg-loss{color:#f87171}
+.lg-wait{color:#fbbf24}
+.lg-cancel{color:#94a3b8}
+
+#checkResults{
+  margin:12px 0 0;
+  background:#1e2a40;
+  border-color:#344866;
+}
+
+#dailyReport{
+  display:none !important;
+}
+
+/* Kayıtlı kuponlar: tek ızgara */
+#saved{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:14px;
+}
+
+#saved > div{
+  display:contents !important;
+}
+
+#saved > div > h3{
+  display:none !important;
+}
+
+#saved > p{
+  grid-column:1 / -1;
+  color:#7f8ea8;
+}
+
+#saved .coupon{
+  position:relative;
+  padding:14px !important;
+  border:1px solid #22314c !important;
+  border-left:4px solid var(--site,#3b82f6) !important;
+  border-radius:12px !important;
+  background:#0f1828 !important;
+  box-shadow:0 8px 20px #0005 !important;
+}
+
+#saved .coupon.coupon-won{
+  background:linear-gradient(180deg,#113224 0%,#0f1828 55%) !important;
+}
+
+#saved .coupon.coupon-lost{
+  background:linear-gradient(180deg,#341620 0%,#0f1828 55%) !important;
+}
+
+#saved .coupon.coupon-cancelled{
+  opacity:.7;
+}
+
+.site-badge{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--site,#60a5fa);
+  background:color-mix(in srgb,var(--site,#60a5fa) 16%,transparent);
+}
+
+.coupon-info > div{
+  background:#0b1322 !important;
+}
+
+.coupon-info > div.pay-won b{color:#4ade80 !important}
+.coupon-info > div.pay-wait b{color:#fbbf24 !important}
+.coupon-info > div.pay-cancel b{color:#94a3b8 !important}
+.coupon-info > div.pay-lost b{
+  color:#64748b !important;
+  text-decoration:line-through;
+}
+
+.coupon-progress{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 0 8px;
+  color:#7f8ea8;
+}
+
+/* Maç satırları */
+#saved .match-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:4px 0 10px;
+}
+
+.m-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border:1px solid #1f2c44;
+  border-radius:9px;
+  background:#0b1322;
+}
+
+.m-dot{
+  flex:none;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#f59e0b;
+}
+
+.m-won .m-dot{background:#19c37d}
+.m-lost .m-dot{background:#ef4444}
+.m-unk .m-dot{background:#64748b}
+
+.m-live{
+  border-color:#0ea5e9;
+  background:#0c2133;
+}
+
+.m-live .m-dot{
+  background:#38bdf8;
+  animation:firarPulse 1.6s infinite;
+}
+
+@keyframes firarPulse{
+  0%{box-shadow:0 0 0 0 #38bdf899}
+  70%{box-shadow:0 0 0 7px #38bdf800}
+  100%{box-shadow:0 0 0 0 #38bdf800}
+}
+
+.m-main{
+  flex:1;
+  min-width:0;
+}
+
+.m-name{
+  overflow:hidden;
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.m-pick{
+  font-size:12px;
+  color:#93a4c0;
+}
+
+.m-right{
+  font-size:12px;
+  font-weight:700;
+  color:#cbd5e1;
+  white-space:nowrap;
+}
+
+.m-live .m-right{color:#38bdf8}
+.m-won .m-right{color:#4ade80}
+.m-lost .m-right{color:#f87171}
+
+/* Kart yönetimi */
+#saved .coupon-manage{
+  margin:0 !important;
+  padding:6px 10px !important;
+  border:1px solid #2b3b57 !important;
+  background:transparent !important;
+  color:#9eacc2 !important;
+  font-size:12px !important;
+}
+
+.coupon-tools{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px dashed #2b3b57;
+  color:#9eacc2;
+  font-size:13px;
+}
+
+.coupon-tools[hidden]{
+  display:none;
+}
+
+#saved .coupon-tools select,
+#saved .coupon-tools button{
+  margin:0 !important;
+  padding:6px 9px !important;
+}
+
+/* Yeni kupon: açılır kapanır */
+details.new-coupon > summary{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  list-style:none;
+  font-size:16px;
+  font-weight:700;
+  color:#e2e8f0;
+}
+
+details.new-coupon > summary::-webkit-details-marker{
+  display:none;
+}
+
+details.new-coupon > summary::after{
+  content:"Aç ▾";
+  font-size:13px;
+  font-weight:400;
+  color:#7f8ea8;
+}
+
+details.new-coupon[open] > summary{
+  margin-bottom:12px;
+}
+
+details.new-coupon[open] > summary::after{
+  content:"Kapat ▴";
+}
+
+#pasteRead,
+#pasteFind{
+  background:#1e2a40;
+  border-color:#344866;
+}
+
+#saveCoupon{
+  width:calc(100% - 6px);
+  padding:12px !important;
+  border:0;
+  background:#16a34a;
+  font-weight:700;
+  font-size:15px;
+}
+
+/* Raporlar ve içe aktarma */
+.reports-box .section-title{
+  font-size:15px;
+}
+
+.site-report-name.seka{color:#f43f5e}
+
+#sofaImportBox{
+  opacity:.75;
+}
+
+/* İnce ayarlar */
+.coupon-info b{
+  white-space:nowrap;
+  font-size:14px !important;
+}
+
+td.site-report-name{
+  display:table-cell !important;
+  margin:0 !important;
+  padding:11px 12px !important;
+  border:0 !important;
+  border-bottom:1px solid #263650 !important;
+  border-radius:0 !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+
+td.site-report-name::before{
+  content:"";
+  display:inline-block;
+  width:9px;
+  height:9px;
+  margin-right:8px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+#monthlySummary{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+
+@media(max-width:900px){
+  #monthlySummary{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:600px){
+  #monthlySummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #saved{grid-template-columns:1fr}
+}
+
+.date-controls button{
+  background:#1e2a40;
+  border-color:#344866;
+}
+
+/* ===== Sıcak tema (kil vurgulu) ===== */
+:root{
+  --bg:#1c1b19;
+  --panel:#262522;
+  --panel-2:#2e2d29;
+  --inset:#201f1c;
+  --line:#3a3833;
+  --line-soft:#33312c;
+  --text:#f2efe7;
+  --muted:#a8a395;
+  --faint:#7d786c;
+  --clay:#d97757;
+  --clay-2:#c4643f;
+  --clay-soft:#d977571f;
+  --green:#7fb685;
+  --red:#e07a6a;
+  --amber:#e0b15c;
+  --sky:#7fb3d5;
+}
+
+body{
+  background:
+    radial-gradient(900px 480px at 85% -120px,#d977571a 0%,transparent 70%),
+    radial-gradient(800px 420px at -10% 0%,#e0b15c0f 0%,transparent 70%),
+    var(--bg) !important;
+  color:var(--text) !important;
+}
+
+h1,
+body > .box h3,
+details.new-coupon > summary,
+.section-title{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:600;
+  letter-spacing:0;
+}
+
+h1{
+  font-size:30px;
+  color:var(--text);
+}
+
+
+
+h1 small{
+  font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;
+  color:var(--faint);
+}
+
+.box,
+details.box{
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+  border-radius:16px !important;
+}
+
+body > .box h3,
+.section-title{
+  color:var(--text) !important;
+}
+
+/* Form öğeleri */
+input,
+select,
+textarea,
+#pasteText{
+  background:var(--inset) !important;
+  border:1px solid var(--line) !important;
+  color:var(--text) !important;
+}
+
+input::placeholder,
+textarea::placeholder{
+  color:var(--faint) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+  outline:2px solid var(--clay-soft);
+  border-color:var(--clay) !important;
+}
+
+button{
+  background:var(--clay) !important;
+  border:1px solid var(--clay) !important;
+  color:#1c1b19 !important;
+  font-weight:600;
+}
+
+button:hover{
+  background:var(--clay-2) !important;
+}
+
+#pasteRead,
+#pasteFind,
+#checkResults,
+.date-controls button,
+#saved .coupon-manage,
+.edit-coupon,
+.recent-match button,
+#clearRecentSofa{
+  background:var(--panel-2) !important;
+  border:1px solid var(--line) !important;
+  color:var(--text) !important;
+}
+
+#pasteRead:hover,
+#pasteFind:hover,
+#checkResults:hover,
+.date-controls button:hover,
+#saved .coupon-manage:hover,
+.edit-coupon:hover{
+  border-color:var(--clay) !important;
+}
+
+.delete-coupon{
+  background:#5a2a24 !important;
+  border-color:#7a3a31 !important;
+  color:#f6d5cf !important;
+}
+
+#saveCoupon{
+  background:var(--clay) !important;
+  color:#1c1b19 !important;
+}
+
+/* Sekmeler */
+.tabbar{
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+}
+
+.tabbar button{
+  background:transparent !important;
+  border:0 !important;
+  color:var(--muted) !important;
+}
+
+.tabbar button.tab-active{
+  background:var(--clay) !important;
+  color:#1c1b19 !important;
+}
+
+/* Canlı şerit */
+.live-strip{
+  background:var(--panel) !important;
+  border:1px solid #7fb3d555 !important;
+}
+
+.live-title{
+  background:var(--sky) !important;
+  color:#14202a !important;
+}
+
+.live-chip{
+  background:#7fb3d51f !important;
+  color:var(--text) !important;
+}
+
+/* Özet kartları */
+.stat-card{
+  background:var(--inset) !important;
+  border:1px solid var(--line-soft) !important;
+}
+
+.stat-label{
+  color:var(--muted) !important;
+}
+
+.stat-blue{border-left:4px solid var(--sky) !important}
+.stat-purple{border-left:4px solid #b39ddb !important}
+.stat-green{border-left:4px solid var(--green) !important}
+.stat-orange{border-left:4px solid var(--amber) !important}
+.stat-red{border-left:4px solid var(--red) !important}
+
+.profit-positive,
+.stat-value.profit-positive{color:var(--green) !important}
+.profit-negative,
+.stat-value.profit-negative{color:var(--red) !important}
+
+.status-chart{background:var(--inset) !important}
+.chart-win{background:var(--green) !important}
+.chart-loss{background:var(--red) !important}
+.chart-wait{background:var(--amber) !important}
+.chart-cancel{background:#8a857a !important}
+
+.lg-win{color:var(--green) !important}
+.lg-loss{color:var(--red) !important}
+.lg-wait{color:var(--amber) !important}
+
+/* Yeni kupon formu */
+#pasteBox{
+  background:var(--inset) !important;
+  border:1px solid var(--line-soft) !important;
+}
+
+.money-input,
+.odd-input{
+  background:var(--inset) !important;
+  border:1px solid var(--line-soft) !important;
+}
+
+.money-input{border-left:4px solid var(--sky) !important}
+.odd-input{border-left:4px solid #b39ddb !important}
+
+.money-input span,
+.odd-input span{color:var(--text) !important}
+
+.money-input small,
+.odd-input small{color:var(--faint) !important}
+
+.possible-box{
+  background:linear-gradient(145deg,#d9775726,#d977570d) !important;
+  border:1px solid #d9775766 !important;
+  box-shadow:none !important;
+}
+
+.possible-box span{color:var(--muted) !important}
+.possible-box strong{color:var(--clay) !important}
+
+#chosen .item{
+  background:var(--inset) !important;
+  border:1px solid var(--line-soft);
+}
+
+details.new-coupon > summary::after{color:var(--faint) !important}
+
+/* Kupon kartları */
+#saved .coupon{
+  background:var(--inset) !important;
+  border:1px solid var(--line-soft) !important;
+  border-left:4px solid var(--site,#d97757) !important;
+  box-shadow:0 10px 24px #0000004d !important;
+}
+
+#saved .coupon.coupon-won{
+  background:linear-gradient(180deg,#7fb6851c 0%,var(--inset) 55%) !important;
+}
+
+#saved .coupon.coupon-lost{
+  background:linear-gradient(180deg,#e07a6a1c 0%,var(--inset) 55%) !important;
+}
+
+.coupon-info > div{
+  background:var(--panel) !important;
+}
+
+.coupon-info small,
+.coupon-progress,
+.coupon-tools{
+  color:var(--muted) !important;
+}
+
+.coupon-note{color:var(--text) !important}
+
+.coupon-info > div.pay-won b{color:var(--green) !important}
+.coupon-info > div.pay-wait b{color:var(--amber) !important}
+
+.status-kazandı{background:#7fb68533 !important;color:#cfe8d1 !important}
+.status-kaybetti{background:#e07a6a33 !important;color:#f6d0c9 !important}
+.status-bekliyor{background:#e0b15c33 !important;color:#f3e0b8 !important}
+.status-iptal{background:#8a857a33 !important;color:#ddd8cc !important}
+
+.m-row{
+  background:var(--panel) !important;
+  border:1px solid var(--line-soft) !important;
+}
+
+.m-dot{background:var(--amber)}
+.m-won .m-dot{background:var(--green)}
+.m-lost .m-dot{background:var(--red)}
+
+.m-pick{color:var(--muted) !important}
+.m-right{color:var(--text) !important}
+.m-won .m-right{color:var(--green) !important}
+.m-lost .m-right{color:var(--red) !important}
+
+.m-live{
+  background:#7fb3d514 !important;
+  border-color:#7fb3d566 !important;
+}
+
+.m-live .m-dot{background:var(--sky)}
+.m-live .m-right{color:var(--sky) !important}
+
+@keyframes firarPulse{
+  0%{box-shadow:0 0 0 0 #7fb3d599}
+  70%{box-shadow:0 0 0 7px #7fb3d500}
+  100%{box-shadow:0 0 0 0 #7fb3d500}
+}
+
+.coupon-tools{border-top-color:var(--line) !important}
+
+/* Raporlar */
+.report-table{
+  border:1px solid var(--line-soft) !important;
+}
+
+.report-table th{
+  background:var(--panel-2) !important;
+  color:var(--muted) !important;
+}
+
+.report-table td{
+  color:var(--text);
+  border-bottom-color:var(--line-soft) !important;
+}
+
+td.site-report-name{
+  border-bottom-color:var(--line-soft) !important;
+}
+
+.report-total td{
+  background:var(--panel-2) !important;
+  border-top:2px solid var(--clay) !important;
+}
+
+/* SofaScore sekmesi */
+.sofa-match,
+.recent-match,
+.sofa-tab-box .item{
+  background:var(--inset) !important;
+  border:1px solid var(--line-soft) !important;
+}
+
+/* Kaydırma çubuğu */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px}
+
+#chosen button{
+  background:var(--panel-2) !important;
+  border:1px solid var(--line) !important;
+  color:var(--muted) !important;
+}
+
+
+/* ===== Yedek ve site seçimi ===== */
+#site.need-site{
+  border-color:var(--clay) !important;
+  box-shadow:0 0 0 3px #d9775740;
+  animation:firarNeed 1.2s ease-in-out 3;
+}
+
+@keyframes firarNeed{
+  50%{box-shadow:0 0 0 7px #d9775718}
+}
+
+.backup-info{
+  margin:0 0 10px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+#backupUploadButton{
+  background:var(--panel-2) !important;
+  border:1px solid var(--line) !important;
+  color:var(--text) !important;
+}
+
+.backup-hint{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin-top:10px;
+  color:var(--amber);
+  font-size:13px;
+}
+
+.backup-hint:empty{
+  display:none;
+}
+
+.backup-hint button{
+  margin:0 !important;
+  padding:6px 11px !important;
+}
+
+
+/* Yönet: maç seçimlerini değiştirme */
+.pick-editor{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  margin-top:6px;
+}
+
+.pick-editor label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.pick-editor span{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  font-size:12px;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+#saved .pick-editor select{
+  max-width:58%;
+}
+
+/* Kupon filtresi */
+.coupon-filter{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  margin:0 0 12px;
+}
+
+.coupon-filter .filter-chip{
+  margin:0 !important;
+  padding:6px 12px !important;
+  border-radius:999px !important;
+  background:var(--panel-2) !important;
+  border:1px solid var(--line) !important;
+  color:var(--muted) !important;
+  font-size:13px;
+  font-weight:600;
+}
+
+.coupon-filter .filter-chip b{
+  margin-left:4px;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+
+.coupon-filter .filter-chip.active{
+  background:var(--clay) !important;
+  border-color:var(--clay) !important;
+  color:#1c1b19 !important;
+}
+
+.coupon-filter .filter-chip.active b{
+  color:#1c1b19;
+}
+
+.coupon-filter .filter-site{
+  margin:0 0 0 auto !important;
+  padding:6px 10px !important;
+  border-radius:999px !important;
+}
+
+@media(max-width:600px){
+  .coupon-filter .filter-site{
+    margin:0 !important;
+    width:100%;
+  }
+}
+
+/* Canlı nokta: ekran kartı dostu animasyon (yandaki videoyu yormaz) */
+.m-live .m-dot{animation:none !important;position:relative}
+.m-live .m-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sky);animation:firarPing 2s ease-out infinite;will-change:transform,opacity}
+@keyframes firarPing{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(2.6);opacity:0}}
+
+
+/* ===== Bildirim çubuğu ===== */
+.notify-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  margin-top:10px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.notify-bar label{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  cursor:pointer;
+}
+
+.notify-bar input{
+  margin:0 !important;
+  width:auto !important;
+  accent-color:var(--clay);
+}
+
+.notify-bar button{
+  margin:0 !important;
+  padding:5px 10px !important;
+  background:var(--panel-2) !important;
+  border:1px solid var(--line) !important;
+  color:var(--text) !important;
+  font-size:12px;
+}
+
+/* ===== Ekrandaki bildirim kartları ===== */
+.toast-stack{
+  position:fixed;
+  right:16px;
+  bottom:16px;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:min(340px,calc(100vw - 32px));
+}
+
+.toast{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-left:4px solid var(--clay);
+  border-radius:12px;
+  background:var(--panel);
+  box-shadow:0 10px 30px #0008;
+  cursor:pointer;
+  animation:firarToastIn .25s ease-out;
+}
+
+.toast-goal{border-left-color:var(--sky)}
+.toast-hit,.toast-cwin{border-left-color:var(--green)}
+.toast-miss,.toast-close{border-left-color:var(--red)}
+
+.toast-icon{
+  font-size:20px;
+  line-height:1.2;
+}
+
+.toast b{
+  display:block;
+  color:var(--text);
+  font-size:14px;
+}
+
+.toast small{
+  display:block;
+  margin-top:3px;
+  color:var(--muted);
+  font-size:12px;
+  white-space:pre-line;
+}
+
+@keyframes firarToastIn{
+  from{transform:translateY(10px);opacity:0}
+  to{transform:none;opacity:1}
+}
+
+/* ===== Analiz ===== */
+details.analysis-box > summary{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  list-style:none;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:16px;
+  font-weight:600;
+  color:var(--text);
+}
+
+details.analysis-box > summary::-webkit-details-marker{display:none}
+
+details.analysis-box > summary::after{
+  content:"Aç ▾";
+  font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;
+  font-size:13px;
+  font-weight:400;
+  color:var(--faint);
+}
+
+details.analysis-box[open] > summary{margin-bottom:12px}
+details.analysis-box[open] > summary::after{content:"Kapat ▴"}
+
+.an-periods{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:12px;
+}
+
+.an-periods .filter-chip{
+  margin:0 !important;
+  padding:6px 12px !important;
+  border-radius:999px !important;
+  background:var(--panel-2) !important;
+  border:1px solid var(--line) !important;
+  color:var(--muted) !important;
+  font-size:13px;
+  font-weight:600;
+}
+
+.an-periods .filter-chip.active{
+  background:var(--clay) !important;
+  border-color:var(--clay) !important;
+  color:#1c1b19 !important;
+}
+
+.an-empty,
+.an-note{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.an-note{margin:-4px 0 8px}
+
+.an-kpis{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+}
+
+@media(max-width:900px){
+  .an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.an-meter{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:120px;
+}
+
+.an-track{
+  position:relative;
+  flex:1;
+  height:8px;
+  border-radius:4px;
+  background:var(--line-soft);
+}
+
+.an-track i{
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  border-radius:4px;
+  background:#4d9be0;
+}
+
+.an-meter span{
+  min-width:38px;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
+.an-chart{
+  position:relative;
+  padding:8px 0 0;
+}
+
+.an-chart svg{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:260px;
+}
+
+.an-base{
+  stroke:var(--line);
+  stroke-width:1;
+}
+
+.an-val{
+  fill:var(--text);
+  font-size:12px;
+  font-weight:600;
+}
+
+.an-month{
+  fill:var(--muted);
+  font-size:12px;
+}
+
+.an-tip{
+  position:absolute;
+  top:6px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  width:160px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--panel-2);
+  color:var(--muted);
+  font-size:12px;
+  pointer-events:none;
+}
+
+.an-tip b{color:var(--text)}
+
+.an-legend{
+  display:flex;
+  gap:16px;
+  margin:6px 0 10px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.an-legend i{
+  display:inline-block;
+  width:10px;
+  height:10px;
+  margin-right:6px;
+  border-radius:3px;
+  vertical-align:-1px;
+}
+
+.an-tip[hidden]{display:none}
+
+.an-chart svg{
+  max-width:640px;
+}
+
+.analysis-box .section-title{
+  margin:22px 0 8px !important;
+}
+
+.an-month-table{
+  margin-top:4px;
+}
+
+/* Paylaşım ve izleme modu */
+.cloud-form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.cloud-form input{flex:1 1 180px;min-width:0}
+.cloud-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cloud-actions .cloud-out{background:var(--panel-2) !important;border:1px solid var(--line) !important;color:var(--text) !important}
+.cloud-error{color:var(--red);font-size:13px;margin:0 0 8px}
+.cloud-link{font-size:13px;margin:0 0 10px;color:var(--muted);word-break:break-all}
+.cloud-link a{color:var(--clay)}
+.viewer-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 14px;font-size:13px}
+.viewer-eye{background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--text)}
+.viewer-state{color:var(--muted)}
+.viewer-state.on{color:var(--green)}
+body.viewer #newCouponBox,
+body.viewer #backupBox,
+body.viewer #sofaImportBox,
+body.viewer #cloudBox,
+body.viewer .tabbar,
+body.viewer .sofa-tab-box,
+body.viewer #checkResults,
+body.viewer #backupHint,
+body.viewer .coupon-manage,
+body.viewer .coupon-tools{display:none !important}
+</style>
+<h1>Firarv1 <small>kupon takip paneli</small></h1>
+
+<div class="box" style="display:none">
+<input id="key" type="password" placeholder="TheSportsDB anahtarı">
+<button id="saveKey">Anahtarı kaydet</button><span id="msg"></span>
+</div>
+
+<div id="liveStrip" class="live-strip"></div>
+
+<div class="box summary-box">
+  <h3>Genel Özet</h3>
+  <div class="date-controls">
+  <button id="prevDay">‹ Önceki gün</button>
+
+  <input id="viewDate" type="date">
+
+  <button id="todayButton">Bugün</button>
+
+  <button id="nextDay">Sonraki gün ›</button>
+</div>
+  <div id="summary" class="summary-grid"></div>
+  <div id="statusChart" class="status-chart"></div>
+  <div id="statusLegend" class="status-legend"></div>
+  <div id="backupHint" class="backup-hint"></div>
+  <div id="notifyBar" class="notify-bar"></div>
+</div>
+
+<div class="box saved-box"><h3>Kayıtlı kuponlar</h3><div id="couponFilter" class="coupon-filter"></div><div id="saved"></div></div>
+
+<details class="box new-coupon" id="newCouponBox"><summary>＋ Yeni kupon ekle</summary>
+<div class="box" id="pasteBox">
+  <h3>Kupon metni yapıştır</h3>
+  <textarea id="pasteText" rows="6"
+    placeholder="Bahis sitesindeki kupon yazısını buraya yapıştırın"
+    style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #344866;background:#18263d;color:white;font:inherit"></textarea>
+  <button id="pasteRead">Metni oku</button>
+  <button id="pasteFind">SofaScore'da bul</button>
+  <button id="pasteAdd">Kupona aktar</button>
+  <div id="pasteResult"></div>
+</div>
+<select id="site">
+<option value="">— Site seçin —</option>
+<option>HızlıCasino</option>
+<option>MegaBahis</option>
+<option>OdeonBet</option>
+<option>PusulaBet</option>
+<option>EgeBet</option>
+<option>RoboBet</option>
+<option>PinBahis</option>
+<option>OlaBahis</option>
+<option>MaltCasino</option>
+<option>DumanBet</option>
+<option>Yekbet</option>
+<option>Sekabet</option>
+</select>
+
+<div class="coupon-input-row">
+  <label class="money-input">
+    <span>Yatırılacak tutar</span>
+    <input id="amount" type="number" step=".01" min="0"
+      placeholder="Örn: 100">
+    <small>TL</small>
+  </label>
+
+  <label class="odd-input">
+    <span>Toplam oran</span>
+    <input id="odd" type="number" step=".01" min="0"
+      placeholder="Örn: 2.50">
+    <small>Oran</small>
+  </label>
+</div>
+
+<input id="note" placeholder="Not">
+
+<div id="chosen">Henüz maç seçilmedi.</div>
+<div class="possible-box">
+  <span>OLASI KAZANÇ</span>
+  <strong id="possible">0.00 TL</strong>
+</div>
+
+<button id="saveCoupon">Kuponu kaydet</button>
+</details>
+
+<div class="box reports-box">
+  <h3>Raporlar</h3>
+  <div id="dailyReport" class="report-table"></div>
+  <h3 class="section-title">Site Bazlı Rapor</h3>
+  <div id="siteReport" class="report-table"></div>
+  <h3 class="section-title">Aylık Özet</h3>
+  <div id="monthlySummary" class="summary-grid"></div>
+</div>
+
+<details class="box analysis-box" id="analysisBox"><summary>📊 Analiz</summary><div id="analysis"></div></details>
+
+<div class="box backup-box" id="backupBox">
+  <h3>Yedek</h3>
+  <p class="backup-info" id="backupInfo"></p>
+  <button id="backupDownload" type="button">Yedek indir</button>
+  <button id="backupUploadButton" type="button">Yedeği yükle</button>
+  <input id="backupFile" type="file" accept=".json,application/json" hidden>
+</div>
+
+<div class="box backup-box" id="cloudBox">
+  <h3>Paylaşım</h3>
+  <div id="cloudPanel"></div>
+</div>
+
+<div class="box" id="sofaImportBox">
+  <h3>SofaScore maçlarını içe aktar</h3>
+  <input id="sofaFile" type="file" accept=".json,application/json">
+  <button id="sofaImportButton">Maçları aktar</button>
+  <div id="sofaImportMessage"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* Paylaşım ayarları (Firebase) */
+const FIRAR_CLOUD={
+  apiKey:"AIzaSyAIXSdUA2MHX5j2bF59AMt7AWw6MDcKx8g",
+  dbUrl:"https://firarv1-default-rtdb.europe-west1.firebasedatabase.app",
+  siteUrl:""
+};
+/* Siteden (internet adresinden) açılınca izleme modu */
+const FIRAR_VIEWER=/^https?:$/.test(location.protocol);
+
+let api=localStorage.getItem("firar_api")||"";
+let chosen=[];
+let coupons=JSON.parse(localStorage.getItem("firar_coupons")||"[]");
+function localDate(){
+  const d=new Date();
+  const offset=d.getTimezoneOffset()*60000;
+
+  return new Date(d.getTime()-offset)
+    .toISOString()
+    .slice(0,10);
+}
+
+let selectedDate=localDate();
+
+$("viewDate").value=selectedDate;
+
+$("viewDate").onchange=()=>{
+  selectedDate=$("viewDate").value;
+  render();
+};
+function changeSelectedDate(amount){
+  const date=new Date(selectedDate+"T12:00:00");
+
+  date.setDate(date.getDate()+amount);
+
+  selectedDate=
+    date.getFullYear()+"-"+
+    String(date.getMonth()+1).padStart(2,"0")+"-"+
+    String(date.getDate()).padStart(2,"0");
+
+  $("viewDate").value=selectedDate;
+  render();
+}
+
+$("prevDay").onclick=()=>{
+  changeSelectedDate(-1);
+};
+
+$("nextDay").onclick=()=>{
+  changeSelectedDate(1);
+};
+
+$("todayButton").onclick=()=>{
+  selectedDate=localDate();
+  $("viewDate").value=selectedDate;
+  render();
+};
+
+
+function getCouponDay(coupon){
+  const values=[
+    coupon.day,
+    coupon.date
+  ];
+
+  for(const raw of values){
+    const value=String(raw||"").trim();
+
+    if(!value){
+      continue;
+    }
+
+    let match=value.match(
+      /^(\d{4})-(\d{1,2})-(\d{1,2})/
+    );
+
+    if(match){
+      return match[1]+"-"+
+        match[2].padStart(2,"0")+"-"+
+        match[3].padStart(2,"0");
+    }
+
+    match=value.match(
+      /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/
+    );
+
+    if(match){
+      return match[3]+"-"+
+        match[2].padStart(2,"0")+"-"+
+        match[1].padStart(2,"0");
+    }
+  }
+
+  return "";
+}
+
+function couponMatchesDate(coupon,targetDate){
+  const dayDate=getCouponDay(coupon);
+
+  if(dayDate===targetDate){
+    return true;
+  }
+
+  const rawDate=String(coupon.date||"");
+
+  const match=rawDate.match(
+    /(\d{1,2})[./-](\d{1,2})[./-](\d{4})/
+  );
+
+  if(!match){
+    return false;
+  }
+
+  const dateFromText=
+    match[3]+"-"+
+    match[2].padStart(2,"0")+"-"+
+    match[1].padStart(2,"0");
+
+  return dateFromText===targetDate;
+}
+
+$("key").value=api;
+
+
+
+
+$("key").value=api;
+
+const url=p=>"https://www.thesportsdb.com/api/v1/json/"+api+"/"+p;
+
+$("saveKey").onclick=()=>{
+  api=$("key").value.trim();
+  localStorage.setItem("firar_api",api);
+  $("msg").textContent=" Kaydedildi.";
+};
+
+if($("search")) $("search").onclick=async()=>{
+  if(!api){
+    alert("Önce API anahtarını kaydedin.");
+    return;
+  }
+
+  $("teams").textContent="Aranıyor...";
+
+  try{
+    const response=await fetch(
+      url("searchteams.php?t="+encodeURIComponent($("team").value))
+    );
+    const data=await response.json();
+
+    $("teams").innerHTML="";
+
+    (data.teams||[])
+      .filter(x=>!/women|woman|u19|u20|u21|youth|reserve|junior|academy/i.test(x.strTeam))
+      .forEach(x=>{
+        const row=document.createElement("div");
+        row.className="item";
+        row.textContent=x.strTeam+" — "+(x.strCountry||" ");
+
+        const button=document.createElement("button");
+        button.textContent="Maçları göster";
+        button.onclick=()=>load(x.idTeam);
+
+        row.appendChild(button);
+        $("teams").appendChild(row);
+      });
+
+    if(!$("teams").innerHTML){
+      $("teams").textContent="Takım bulunamadı.";
+    }
+  }catch(error){
+    $("teams").textContent="Hata: "+error.message;
+  }
+};
+
+async function load(id){
+  $("games").textContent="Maçlar yükleniyor...";
+
+  try{
+    const response=await fetch(url("eventsnext.php?id="+id));
+    const data=await response.json();
+
+    $("games").innerHTML="";
+
+    (data.events||[]).forEach(match=>{
+      const row=document.createElement("div");
+      row.className="item";
+
+      row.innerHTML=
+        "<b>"+match.strHomeTeam+" - "+match.strAwayTeam+
+        "</b><br><small>"+
+        (match.dateEvent||"")+" "+
+        (match.strTime||"")+" — "+
+        (match.strLeague||"")+
+        "</small> ";
+
+      const button=document.createElement("button");
+      button.textContent="Kupona ekle";
+
+      button.onclick=()=>{
+        if(!chosen.some(x=>x.id===match.idEvent)){
+          chosen.push({
+            id:match.idEvent,
+            name:match.strHomeTeam+" - "+match.strAwayTeam,
+            pick:"MS 1"
+          });
+        }
+        drawChosen();
+      };
+
+      row.appendChild(button);
+      $("games").appendChild(row);
+    });
+
+    if(!$("games").innerHTML){
+      $("games").textContent="Maç bulunamadı.";
+    }
+  }catch(error){
+    $("games").textContent="Maçlar alınamadı: "+error.message;
+  }
+}
+
+function drawChosen(){
+  const area=$("chosen");
+  area.innerHTML="";
+  if(chosen.length && $("newCouponBox")) $("newCouponBox").open=true;
+
+  if(!chosen.length){
+    area.textContent="Henüz maç seçilmedi.";
+    return;
+  }
+
+  const options=[
+    "MS 1","MS X","MS 2",
+    "Çifte Şans 1X","Çifte Şans X2","Çifte Şans 12",
+    "2.5 Üst","2.5 Alt",
+"Ev sahibi takım 1.5 Üst",
+"Deplasman takım 1.5 Üst",
+"İY 2.5 Üst","İY 2.5 Alt",
+"3.5 Üst","3.5 Alt",
+
+    "KG Var","KG Yok",
+    "İY 1","İY X","İY 2",
+"İY 1 / MS 1","İY 1 / MS X","İY 1 / MS 2",
+"İY X / MS 1","İY X / MS X","İY X / MS 2",
+"İY 2 / MS 1","İY 2 / MS X","İY 2 / MS 2",
+    "İY 1.5 Üst","İY 1.5 Alt",
+    "2Y 0.5 Üst","2Y 0.5 Alt","2Y 1.5 Üst","2Y 1.5 Alt","2Y 2.5 Üst","2Y 2.5 Alt",
+    "Korner 8.5 Üst","Korner 8.5 Alt",
+    "Korner 9.5 Üst","Korner 9.5 Alt",
+    "Manuel seçim"
+  ];
+
+  chosen.forEach((match,index)=>{
+    const row=document.createElement("div");
+    row.className="item";
+
+    const title=document.createElement("b");
+    title.textContent=match.name;
+
+    const select=document.createElement("select");
+    options.forEach(text=>select.add(new Option(text,text)));
+
+    const autoPick=/^(Toplam Sayı |Korner |Ev sahibi takım |Deplasman takım |İY |2Y )?\d+\.5 (Üst|Alt)$/.test(match.pick||"") && !options.includes(match.pick);
+    if(autoPick)select.add(new Option(match.pick,match.pick),0);
+
+    const manual=document.createElement("input");
+    manual.type="text";
+    manual.placeholder="Örn: Lukaku gol atar";
+    manual.style.display="none";
+
+    const current=match.pick||"MS 1";
+
+    if(options.includes(current)||autoPick){
+      select.value=current;
+    }else{
+      select.value="Manuel seçim";
+      manual.value=current;
+      manual.style.display="inline-block";
+    }
+
+    select.onchange=function(){
+      if(this.value==="Manuel seçim"){
+        manual.style.display="inline-block";
+        match.pick=manual.value.trim();
+        manual.focus();
+      }else{
+        manual.style.display="none";
+        match.pick=this.value;
+      }
+    };
+
+    manual.oninput=()=>match.pick=manual.value.trim();
+
+    const remove=document.createElement("button");
+    remove.textContent="Maçtan çıkar";
+    remove.onclick=()=>{
+      chosen.splice(index,1);
+      drawChosen();
+    };
+
+    row.appendChild(title);
+    row.appendChild(document.createElement("br"));
+    row.appendChild(select);
+    row.appendChild(manual);
+    row.appendChild(remove);
+    area.appendChild(row);
+  });
+}
+function updatePossible(){
+  const amount=Number($("amount").value)||0;
+  const odd=Number($("odd").value)||0;
+  $("possible").textContent=(amount*odd).toFixed(2)+" TL";
+}
+
+$("amount").oninput=updatePossible;
+$("odd").oninput=updatePossible;
+
+$("saveCoupon").onclick=()=>{
+  const amount=Number($("amount").value);
+  const odd=Number($("odd").value);
+
+  if(!chosen.length)return alert("En az bir maç ekleyin.");
+  if(!amount||!odd)return alert("Tutar ve toplam oran girin.");
+  if(!$("site").value){
+    $("site").classList.add("need-site");
+    $("site").focus();
+    return alert("Lütfen kuponun oynandığı siteyi seçin.");
+  }
+
+  coupons.push({
+    site:$("site").value,
+day:$("viewDate").value||localDate(),
+
+    amount,odd,
+    note:$("note").value.trim(),
+    status:"Bekliyor",
+    matches:chosen.map(m=>({
+  id:m.id,
+  sofaId:m.sofaId||null,
+  source:m.source||"thesportsdb",
+  name:m.name,
+  pick:m.pick||"MS 1",
+  matchOdd:m.matchOdd||null
+})),
+
+    date:new Date().toLocaleString("tr-TR")
+  });
+
+  localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+  chosen=[];
+  $("amount").value="";
+  $("odd").value="";
+  $("note").value="";
+  $("site").value="";
+  firarSetFilter({status:"all",site:""});
+  $("possible").textContent="0.00 TL";
+  drawChosen();
+  render();
+  alert("Kupon kaydedildi.");
+};
+
+function resultFor(pick,e){
+  const h=Number(e.intHomeScore);
+  const a=Number(e.intAwayScore);
+
+  if(!Number.isFinite(h)||!Number.isFinite(a)){
+    return "Bekliyor";
+  }
+
+  const p=(pick||"").replace(/İ/g,"i").toLowerCase().trim();
+  const home=h>a;
+  const draw=h===a;
+  const away=h<a;
+  const win=x=>x?"Kazandı":"Kaybetti";
+
+  const iyh=Number(e.intHalfHomeScore);
+  const iya=Number(e.intHalfAwayScore);
+  const halfAvailable=
+    Number.isFinite(iyh)&&Number.isFinite(iya);
+
+  if(p.includes("/")){
+    if(!halfAvailable)return "Kontrol edilemiyor";
+
+    const parts=p.split("/").map(x=>x.trim());
+    const half=parts[0];
+    const full=parts[1];
+
+    const halfWin=
+      half==="iy 1" ? iyh>iya :
+      half==="iy x" ? iyh===iya :
+      half==="iy 2" ? iyh<iya :
+      false;
+
+    const fullWin=
+      full==="ms 1" ? home :
+      full==="ms x" ? draw :
+      full==="ms 2" ? away :
+      false;
+
+    return win(halfWin&&fullWin);
+  }
+
+  if(p==="iy 1"){
+    return halfAvailable ? win(iyh>iya) : "Kontrol edilemiyor";
+  }
+
+  if(p==="iy x"){
+    return halfAvailable ? win(iyh===iya) : "Kontrol edilemiyor";
+  }
+
+  if(p==="iy 2"){
+    return halfAvailable ? win(iyh<iya) : "Kontrol edilemiyor";
+  }
+
+  if(p==="ms 1")return win(home);
+  if(p==="ms x")return win(draw);
+  if(p==="ms 2")return win(away);
+if(p==="ev sahibi takım 1.5 üst"){
+  return win(h>1);
+}
+
+if(p==="deplasman takım 1.5 üst"){
+  return win(a>1);
+}
+
+if(p==="iy 2.5 üst"){
+  return halfAvailable
+    ? win(iyh+iya>2)
+    : "Kontrol edilemiyor";
+}
+
+if(p==="iy 2.5 alt"){
+  return halfAvailable
+    ? win(iyh+iya<3)
+    : "Kontrol edilemiyor";
+}
+
+if(p==="iy 1.5 üst"){
+  return halfAvailable
+    ? win(iyh+iya>1)
+    : "Kontrol edilemiyor";
+}
+
+if(p==="iy 1.5 alt"){
+  return halfAvailable
+    ? win(iyh+iya<2)
+    : "Kontrol edilemiyor";
+}
+const points=p.match(/^toplam sayı (\d+\.5) (üst|alt)$/);
+if(points){
+  const n=Number(points[1]);
+  return points[2]==="üst" ? win(h+a>n) : win(h+a<n);
+}
+
+const cornerLine=p.match(/^korner (\d+)\.5 (üst|alt)$/);
+if(cornerLine){
+  if(e.noCorners)return "Kontrol edilemiyor";
+  const hc=Number(e.intHomeCorners);
+  const ac=Number(e.intAwayCorners);
+  if(!Number.isFinite(hc)||!Number.isFinite(ac))return "Bekliyor";
+  const n=Number(cornerLine[1]);
+  return cornerLine[2]==="üst" ? win(hc+ac>n) : win(hc+ac<=n);
+}
+
+const second=p.match(/^2y (\d)\.5 (üst|alt)$/);
+if(second){
+  if(!halfAvailable)return "Kontrol edilemiyor";
+  const g=(h+a)-(iyh+iya);
+  const n=Number(second[1]);
+  return second[2]==="üst" ? win(g>n) : win(g<=n);
+}
+  if(p==="çifte şans 1x")return win(home||draw);
+  if(p==="çifte şans x2")return win(draw||away);
+  if(p==="çifte şans 12")return win(home||away);
+
+  if(p==="2.5 üst")return win(h+a>2);
+  if(p==="2.5 alt")return win(h+a<3);
+  if(p==="3.5 üst")return win(h+a>3);
+  if(p==="3.5 alt")return win(h+a<4);
+
+  if(p==="kg var")return win(h>0&&a>0);
+  if(p==="kg yok")return win(h===0||a===0);
+
+  /* Her sayıyla üst/alt: "1.5 Üst", "Ev sahibi takım 0.5 Üst", "İY 0.5 Alt" ... */
+  const teamLine=p.match(/^(ev sahibi|deplasman) takım (\d+)\.5 (üst|alt)$/);
+  if(teamLine){
+    const goals=teamLine[1]==="ev sahibi"?h:a;
+    const n=Number(teamLine[2]);
+    return teamLine[3]==="üst" ? win(goals>n) : win(goals<=n);
+  }
+
+  const halfLine=p.match(/^iy (\d+)\.5 (üst|alt)$/);
+  if(halfLine){
+    if(!halfAvailable)return "Kontrol edilemiyor";
+    const n=Number(halfLine[1]);
+    return halfLine[2]==="üst" ? win(iyh+iya>n) : win(iyh+iya<=n);
+  }
+
+  const goalLine=p.match(/^(\d+)\.5 (üst|alt)$/);
+  if(goalLine){
+    const n=Number(goalLine[1]);
+    return goalLine[2]==="üst" ? win(h+a>n) : win(h+a<=n);
+  }
+
+  return "Kontrol edilemiyor";
+}
+
+function finished(e){
+
+  const s=String(e.strStatus||"").toLowerCase();
+  return Number.isFinite(Number(e.intHomeScore)) &&
+    Number.isFinite(Number(e.intAwayScore)) &&
+    /finished|complete|ft|after/i.test(s);
+}
+function normalizeTeamName(name){
+  return String(name||"")
+    .toLowerCase()
+    .replace(/ı/g,"i")
+    .replace(/ş/g,"s")
+    .replace(/ğ/g,"g")
+    .replace(/ü/g,"u")
+    .replace(/ö/g,"o")
+    .replace(/ç/g,"c")
+    .replace(/[^a-z0-9]/g,"");
+}
+
+async function findSofaMatch(match){
+  if(match.sofaId)return true;
+
+  const parts=String(match.name||"").split(/\s+-\s+/);
+  if(parts.length<2)return false;
+
+  const homeName=normalizeTeamName(parts[0]);
+  const awayName=normalizeTeamName(parts[1]);
+  const date=match.matchDate||new Date().toISOString().slice(0,10);
+
+  const response=await fetch(
+    "https://www.sofascore.com/api/v1/sport/football/scheduled-events/"+date
+  );
+
+  const data=await response.json();
+
+  const event=(data.events||[]).find(item=>{
+    const home=normalizeTeamName(item.homeTeam?.name);
+    const away=normalizeTeamName(item.awayTeam?.name);
+
+    return home===homeName && away===awayName;
+  });
+
+  if(!event)return false;
+
+  match.sofaId=event.id;
+  match.source="sofascore";
+  match.id="sofa_"+event.id;
+
+  return true;
+}
+
+ /* Önceki kontrol bitmeden yenisi başlamasın */
+ var firarChecking=false;
+ async function checkResults(){
+  if(FIRAR_VIEWER)return;
+  if(firarChecking)return;
+  firarChecking=true;
+  try{
+    return await checkResultsRun();
+  }finally{
+    firarChecking=false;
+  }
+ }
+
+ async function checkResultsRun(){
+  if(!coupons.length)return;
+
+  /* Aynı maç birden fazla kuponda olsa da her kontrolde bir kez sorulur */
+  const eventCache={};
+  const statsCache={};
+
+  for(const coupon of coupons){
+    for(const match of coupon.matches||[]){
+
+    /* Bitmiş maçın sonucu kayıtlı, tekrar sorma */
+    /* Eskiden "Kontrol edilemiyor" kalan korner seçimleri bir kez daha kontrol edilir */
+    const oldCorner=/^korner/i.test(match.pick||"") && match.result==="Kontrol edilemiyor" && match.cornerTries==null;
+    if(match.done && !oldCorner)continue;
+
+    /* SofaScore'da 3 kez bulunamayan eski maçları tekrar arama */
+    if(!match.sofaId && (match.lookupTried||0)>=3)continue;
+
+    if(!match.sofaId){
+      const found=await findSofaMatch(match);
+
+      if(!found){
+        match.lookupTried=(match.lookupTried||0)+1;
+        match.result="Bekliyor";
+        continue;
+      }
+    }
+
+      try{
+        let event=null;
+        let finishedMatch=false;
+
+        if(match.source==="sofascore" && match.sofaId){
+          if(!eventCache[match.sofaId]){
+            eventCache[match.sofaId]=fetch(
+              "https://www.sofascore.com/api/v1/event/"+
+              encodeURIComponent(match.sofaId)
+            ).then(response=>response.json());
+          }
+
+          const data=await eventCache[match.sofaId];
+          const sofaEvent=data.event;
+
+          if(!sofaEvent)continue;
+
+          const home=sofaEvent.homeScore||{};
+          const away=sofaEvent.awayScore||{};
+
+          const isBasket=String(
+            sofaEvent.tournament?.category?.sport?.slug||"football"
+          )==="basketball";
+          match.sport=isBasket?"basketball":"football";
+
+          event={
+  intHomeScore:isBasket ? home.current : (home.normaltime ?? home.current),
+  intAwayScore:isBasket ? away.current : (away.normaltime ?? away.current),
+  intHalfHomeScore:isBasket ? undefined : home.period1,
+  intHalfAwayScore:isBasket ? undefined : away.period1
+};
+
+          const sofaStatus=String(
+  sofaEvent.status?.type||""
+).toLowerCase();
+
+const sofaStatusText=String(
+  sofaEvent.status?.description||
+  sofaEvent.status?.name||
+  ""
+).toLowerCase();
+
+match.live=
+  sofaStatus==="inprogress" ||
+  sofaStatus==="halftime" ||
+  sofaStatusText.includes("live") ||
+  sofaStatusText.includes("halftime") ||
+  sofaStatusText.includes("1st half") ||
+  sofaStatusText.includes("2nd half");
+const matchTime=sofaEvent.time||{};
+const currentSeconds=Number(matchTime.current);
+if(
+  sofaStatus==="halftime" ||
+  sofaStatusText.includes("halftime")
+){
+  match.liveText="Devre arası";
+
+}else if(match.live){
+
+  const secondHalf=
+    sofaStatusText.includes("2nd half") ||
+    sofaStatusText.includes("second half") ||
+    String(matchTime.period||"")==="2";
+
+  const periodStart=Number(matchTime.currentPeriodStartTimestamp);
+  const current=Number(matchTime.current);
+
+  /* Periyot kaçıncı dakikadan başlıyor, normal süresi nerede bitiyor */
+  const base=Number.isFinite(Number(matchTime.initial))
+    ? Math.round(Number(matchTime.initial)/60)
+    : (secondHalf ? 45 : 0);
+  const limit=Number.isFinite(Number(matchTime.max))
+    ? Math.round(Number(matchTime.max)/60)
+    : (secondHalf ? 90 : 45);
+
+  let minute=0;
+
+  if(Number.isFinite(periodStart) && periodStart>0){
+    minute=base+Math.floor((Date.now()/1000-periodStart)/60)+1;
+  }else if(Number.isFinite(current) && current>0){
+    minute=base+Math.floor(current/60)+1;
+  }
+
+  match.liveText=
+    minute>limit ? limit+"+"+(minute-limit)+". dakika" :
+    minute>0 ? minute+". dakika" : "Canlı";
+
+}else{
+  match.liveText="";
+}
+
+
+
+
+if(isBasket && match.live){
+  const q=sofaStatusText;
+  match.liveText=
+    q.includes("1st quarter") ? "1. çeyrek" :
+    q.includes("2nd quarter") ? "2. çeyrek" :
+    q.includes("3rd quarter") ? "3. çeyrek" :
+    q.includes("4th quarter") ? "4. çeyrek" :
+    q.includes("overtime") ? "Uzatma" :
+    q.includes("halftime") ? "Devre arası" :
+    q.includes("pause") ? "Çeyrek arası" :
+    "Canlı";
+}
+match.liveScore=
+  home.current!=null && away.current!=null
+    ? home.current+"-"+away.current : null;
+
+const extraPhase=
+  !isBasket &&
+  (sofaStatusText.includes("extra") || sofaStatusText.includes("penalt"));
+
+/* Maç uzatmaya gitti mi? (oynanıyor ya da uzatmayla/penaltıyla bitti) */
+const wentExtra=
+  !isBasket &&
+  (extraPhase ||
+   /after|\baet\b|\bap\b/.test(sofaStatusText) ||
+   /after/.test(sofaStatus));
+
+match.extraTime=
+  wentExtra &&
+  home.normaltime!=null && away.normaltime!=null &&
+  (home.current!==home.normaltime || away.current!==away.normaltime);
+
+/* Uzatma yoksa sahadaki gerçek skoru kullan */
+if(!isBasket && !wentExtra){
+  event.intHomeScore=home.current;
+  event.intAwayScore=away.current;
+}
+
+if(extraPhase && sofaStatus!=="finished" && sofaStatus!=="afterpenalties"){
+  match.live=true;
+
+  const periodStart=Number(matchTime.currentPeriodStartTimestamp);
+  const passed=Number.isFinite(periodStart) && periodStart>0
+    ? Math.floor((Date.now()/1000-periodStart)/60)+1 : 1;
+
+  match.liveText=
+    sofaStatusText.includes("awaiting extra") ? "Uzatma bekleniyor" :
+    sofaStatusText.includes("extra time halftime") ? "Uzatma arası" :
+    sofaStatusText.includes("awaiting penalt") ? "Penaltı bekleniyor" :
+    sofaStatusText.includes("penalt") ? "Penaltılar" :
+    sofaStatusText.includes("2nd extra") ? "Uzatma "+Math.min(120,105+passed)+"'" :
+    "Uzatma "+Math.min(105,90+passed)+"'";
+}
+
+finishedMatch=
+  sofaStatus==="finished" ||
+  sofaStatus==="afterpenalties" ||
+  sofaStatusText.includes("finished");
+
+/* Maç tamamen bittiyse bir daha sorulmasın */
+match.done=finishedMatch;
+
+/* Normal süre bittiyse bahis sonucu bellidir, uzatmayı bekleme */
+if(extraPhase && home.normaltime!=null && away.normaltime!=null){
+  finishedMatch=true;
+}
+
+/* Korner seçimi varsa korner sayısını SofaScore istatistiğinden al */
+if(/^korner/i.test(match.pick||"") && !isBasket && (match.live || finishedMatch)){
+  try{
+    if(!statsCache[match.sofaId]){
+      statsCache[match.sofaId]=fetch(
+        "https://www.sofascore.com/api/v1/event/"+
+        encodeURIComponent(match.sofaId)+"/statistics"
+      ).then(response=>response.json());
+    }
+    const corners=firarCorners(await statsCache[match.sofaId]);
+    if(corners){
+      match.corners=corners;
+      event.intHomeCorners=corners.home;
+      event.intAwayCorners=corners.away;
+    }
+  }catch(error){}
+
+  /* Maç bitti ama 10 denemede korner bilgisi gelmediyse vazgeç */
+  if(finishedMatch && !match.corners){
+    match.cornerTries=(match.cornerTries||0)+1;
+    if(match.cornerTries>=10)event.noCorners=true;
+  }
+}
+
+
+        }else{
+          const response=await fetch(url(
+            "lookupevent.php?id="+
+            encodeURIComponent(match.id)
+          ));
+
+          const data=await response.json();
+          event=data.events&&data.events[0];
+
+          if(!event)continue;
+
+match.live=false;
+
+        }
+
+        match.homeScore=event.intHomeScore;
+        match.awayScore=event.intAwayScore;
+
+        if(finishedMatch){
+          match.result=resultFor(match.pick,event);
+        }else{
+          match.result="Bekliyor";
+        }
+
+        /* Sonuç henüz belli değilse bir sonraki kontrolde yine sor */
+        if(match.result==="Bekliyor")match.done=false;
+      }catch(error){
+        match.result="Bekliyor";
+      }
+    }
+
+    const results=(coupon.matches||[]).map(m=>m.result);
+
+    const manuallyFinal=
+  coupon.status==="Kaybetti" ||
+  coupon.status==="Kazandı" ||
+  coupon.status==="İptal";
+
+if(!manuallyFinal){
+  if(results.includes("Kaybetti")){
+    coupon.status="Kaybetti";
+  }else if(
+    results.length &&
+    results.every(x=>x==="Kazandı")
+  ){
+    coupon.status="Kazandı";
+  }else{
+    coupon.status="Bekliyor";
+  }
+}
+
+  }
+
+  localStorage.setItem(
+    "firar_coupons",
+    JSON.stringify(coupons)
+  );
+
+  firarNotifyChanges();
+  render();
+}
+
+function siteClass(siteName){
+  if(siteName==="MegaBahis")return "mega";
+  if(siteName==="OdeonBet")return "odeon";
+  if(siteName==="PusulaBet")return "pusula";
+  if(siteName==="EgeBet")return "ege";
+  if(siteName==="RoboBet")return "robo";
+  if(siteName==="PinBahis")return "pin";
+  if(siteName==="OlaBahis")return "ola";
+  if(siteName==="MaltCasino")return "malt";
+  if(siteName==="DumanBet")return "duman";
+  if(siteName==="Yekbet")return "yekbet";
+  if(siteName==="Sekabet")return "seka";
+  return "site";
+}
+
+
+
+function matchColor(result){
+  if(result==="Kazandı")return "#123d30";
+  if(result==="Kaybetti")return "#4a2025";
+  if(result==="Bekliyor")return "#40351d";
+  return "#263650";
+}
+
+function matchBorder(result){
+  if(result==="Kazandı")return "#19c37d";
+  if(result==="Kaybetti")return "#ef4444";
+  if(result==="Bekliyor")return "#f59e0b";
+  return "#64748b";
+}
+function calculateStats(list){
+  let investment=0;
+  let returned=0;
+  let net=0;
+  let won=0;
+  let lost=0;
+  let waiting=0;
+  let cancelled=0;
+
+  list.forEach(coupon=>{
+    const amount=Number(coupon.amount)||0;
+    const odd=Number(coupon.odd)||0;
+
+    investment+=amount;
+
+    if(coupon.status==="Kazandı"){
+      const payout=amount*odd;
+
+      returned+=payout;
+      net+=payout-amount;
+      won++;
+    }
+
+    if(coupon.status==="Kaybetti"){
+      net-=amount;
+      lost++;
+    }
+
+    if(coupon.status==="Bekliyor"){
+      waiting++;
+    }
+
+    if(coupon.status==="İptal"){
+      cancelled++;
+    }
+  });
+
+  return {
+    count:list.length,
+    investment,
+    returned,
+    net,
+    won,
+    lost,
+    waiting,
+    cancelled
+  };
+}
+
+
+function render(){
+  const savedBox=$("saved");
+
+ 
+const visibleCoupons=coupons.filter(coupon=>{
+  return couponMatchesDate(coupon,selectedDate);
+});
+
+
+
+  const selectedMonth=selectedDate.slice(0,7);
+
+  const monthlyCoupons=coupons.filter(coupon=>{
+    return getCouponDay(coupon).startsWith(selectedMonth);
+  });
+function money(value){
+  return Number(value || 0).toFixed(2) + " TL";
+}
+
+function couponReturn(coupon){
+  if(coupon.status === "Kazandı"){
+    return (Number(coupon.amount) || 0) *
+           (Number(coupon.odd) || 0);
+  }
+
+  return 0;
+}
+
+const dailyInvestment = visibleCoupons.reduce(
+  (total, coupon) => total + (Number(coupon.amount) || 0),
+  0
+);
+
+const dailyReturn = visibleCoupons.reduce(
+  (total, coupon) => total + couponReturn(coupon),
+  0
+);
+
+const dailyStats=calculateStats(visibleCoupons);
+const dailyNet=dailyStats.net;
+
+
+$("dailyReport").innerHTML = `
+  <table>
+    <thead>
+      <tr>
+        <th>Günlük Performans</th>
+        <th>Değer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Kupon sayısı</td><td>${visibleCoupons.length}</td></tr>
+      <tr><td>Yatırılan tutar</td><td>${money(dailyInvestment)}</td></tr>
+      <tr><td>Geri dönüş</td><td>${money(dailyReturn)}</td></tr>
+      <tr>
+        <td>Net sonuç</td>
+        <td class="${dailyNet >= 0 ? "profit-positive" : "profit-negative"}">
+          ${money(dailyNet)}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+`;
+
+const siteStats = {};
+
+visibleCoupons.forEach(coupon => {
+  const site = coupon.site || "Bilinmeyen site";
+
+  if(!siteStats[site]){
+    siteStats[site] = {
+      count: 0,
+      investment: 0,
+      returned: 0,
+net: 0
+    };
+  }
+
+  siteStats[site].count++;
+  siteStats[site].investment += Number(coupon.amount) || 0;
+  siteStats[site].returned += couponReturn(coupon);
+siteStats[site].net +=
+  calculateStats([coupon]).net;
+});
+
+let siteTotalCount=0;
+let siteTotalInvestment=0;
+let siteTotalReturn=0;
+
+const siteRows=Object.entries(siteStats).map(([site,stats])=>{
+  const net=stats.net;
+  const className=siteClass(site);
+
+  siteTotalCount+=stats.count;
+  siteTotalInvestment+=stats.investment;
+  siteTotalReturn+=stats.returned;
+
+  return `
+    <tr>
+      <td class="site-report-name ${className}">
+        ${site}
+      </td>
+      <td>${stats.count}</td>
+      <td>${money(stats.investment)}</td>
+      <td>${money(stats.returned)}</td>
+      <td class="${net>=0?"profit-positive":"profit-negative"}">
+        ${net>=0?"+":""}${money(net)}
+      </td>
+    </tr>
+  `;
+}).join("");
+
+const siteTotalNet=Object.values(siteStats)
+  .reduce((total, stats)=>total+stats.net, 0);
+
+
+$("siteReport").innerHTML=siteRows
+  ? `
+    <table>
+      <thead>
+        <tr>
+          <th>Site</th>
+          <th>Kupon</th>
+          <th>Yatırım</th>
+          <th>Geri dönüş</th>
+          <th>Net</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${siteRows}
+        <tr class="report-total">
+          <td>GENEL TOPLAM</td>
+          <td>${siteTotalCount}</td>
+          <td>${money(siteTotalInvestment)}</td>
+          <td>${money(siteTotalReturn)}</td>
+          <td class="${siteTotalNet>=0?"profit-positive":"profit-negative"}">
+            ${siteTotalNet>=0?"+":""}${money(siteTotalNet)}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  `
+
+  : "<p style='padding:12px'>Seçilen günde site verisi bulunmuyor.</p>";
+
+  const monthStats=calculateStats(monthlyCoupons);
+
+
+  savedBox.innerHTML="";
+
+  const groups={};
+
+  visibleCoupons.forEach((coupon,index)=>{
+    coupon.status=coupon.status||"Bekliyor";
+    if(!firarFilterPass(coupon))return;
+
+    if(!groups[coupon.site])groups[coupon.site]=[];
+
+    groups[coupon.site].push({
+      coupon,
+      index
+    });
+  });
+
+  let totalInvestment=0;
+ let collectedAmount=0;
+let pendingPotential=0;
+
+  visibleCoupons.forEach(coupon=>{
+    const amount=Number(coupon.amount)||0;
+    const odd=Number(coupon.odd)||0;
+
+    totalInvestment+=amount;
+if(coupon.status==="Bekliyor"){
+  pendingPotential+=amount*odd;
+}
+
+    if(coupon.status==="Kazandı"){
+  collectedAmount+=amount*odd;
+}
+
+  });
+
+  const won=visibleCoupons.filter(
+  c=>c.status==="Kazandı"
+).length;
+
+const lost=visibleCoupons.filter(
+  c=>c.status==="Kaybetti"
+).length;
+
+const waiting=visibleCoupons.filter(
+  c=>c.status==="Bekliyor"
+).length;
+
+const cancelled=visibleCoupons.filter(
+  c=>c.status==="İptal"
+).length;
+const settled=won+lost+cancelled;
+
+  const total=visibleCoupons.length
+||1;
+
+  
+const summaryNet = dailyNet;
+const netClass = summaryNet >= 0
+  ? "profit-positive"
+  : "profit-negative";
+
+
+$("summary").innerHTML=
+  '<div class="stat-card stat-blue">'+
+    '<span class="stat-label">Toplam kupon</span>'+
+    '<span class="stat-value">'+
+      visibleCoupons.length+
+    '</span>'+
+  '</div>'+
+
+  '<div class="stat-card stat-purple">'+
+    '<span class="stat-label">Toplam yatırılan</span>'+
+    '<span class="stat-value">'+
+      totalInvestment.toFixed(2)+' TL'+
+    '</span>'+
+  '</div>'+
+
+  '<div class="stat-card stat-green">'+
+    '<span class="stat-label">Toplam geri dönüş</span>'+
+    '<span class="stat-value">'+
+      collectedAmount.toFixed(2)+' TL'+
+    '</span>'+
+  '</div>'+
+
+  '<div class="stat-card '+(summaryNet >= 0 ? 'stat-green' : 'stat-red')+'">'+
+    '<span class="stat-label">Net kâr / zarar</span>'+
+    '<span class="stat-value '+netClass+'">'+
+      (summaryNet >= 0 ? '+' : '')+
+summaryNet.toFixed(2)+' TL'+
+
+    '</span>'+
+  '</div>';
+
+
+
+  $("statusChart").innerHTML=
+  '<div class="chart-win" style="width:'+(won/total*100)+'%"></div>'+
+  '<div class="chart-loss" style="width:'+(lost/total*100)+'%"></div>'+
+  '<div class="chart-wait" style="width:'+(waiting/total*100)+'%"></div>'+
+  '<div class="chart-cancel" style="width:'+(cancelled/total*100)+'%"></div>';
+
+$("summary").insertAdjacentHTML("beforeend",
+  '<div class="stat-card stat-orange">'+
+    '<span class="stat-label">Bekleyen olası kazanç</span>'+
+    '<span class="stat-value">'+pendingPotential.toFixed(2)+' TL</span>'+
+  '</div>');
+
+if($("statusLegend")){
+  $("statusLegend").innerHTML=
+    '<span class="lg-win">'+won+' kazandı</span>'+
+    '<span class="lg-loss">'+lost+' kaybetti</span>'+
+    '<span class="lg-wait">'+waiting+' bekliyor</span>'+
+    (cancelled?'<span class="lg-cancel">'+cancelled+' iptal</span>':'');
+}
+
+renderLiveStrip();
+updateBackupInfo();
+renderCouponFilter(visibleCoupons);
+firarNotifySnapshot();
+renderAnalysis();
+
+$("monthlySummary").innerHTML=
+  '<div class="stat-card stat-blue">'+
+  '<span class="stat-label">Aylık kupon</span>'+
+  '<span class="stat-value">'+monthStats.count+'</span></div>'+
+
+  '<div class="stat-card stat-purple">'+
+  '<span class="stat-label">Aylık yatırım</span>'+
+  '<span class="stat-value">'+
+  monthStats.investment.toFixed(2)+' TL</span></div>'+
+
+  '<div class="stat-card '+
+  (monthStats.net>=0?"stat-green":"stat-orange")+'">'+
+  '<span class="stat-label">Aylık net</span>'+
+  '<span class="stat-value">'+
+  monthStats.net.toFixed(2)+' TL</span></div>'+
+
+  '<div class="stat-card stat-green">'+
+  '<span class="stat-label">Kazanan</span>'+
+  '<span class="stat-value">'+monthStats.won+'</span></div>'+
+
+  '<div class="stat-card stat-orange">'+
+  '<span class="stat-label">Kaybeden</span>'+
+  '<span class="stat-value">'+monthStats.lost+'</span></div>'+
+
+  '<div class="stat-card stat-orange">'+
+  '<span class="stat-label">Bekleyen</span>'+
+  '<span class="stat-value">'+monthStats.waiting+'</span></div>';
+
+
+    '<div class="chart-win" style="width:'+(won/total*100)+'%"></div>'+
+    '<div class="chart-loss" style="width:'+(lost/total*100)+'%"></div>'+
+    '<div class="chart-wait" style="width:'+(waiting/total*100)+'%"></div>'+
+    '<div class="chart-cancel" style="width:'+(cancelled/total*100)+'%"></div>';
+
+  Object.keys(groups).forEach(siteName=>{
+    const group=document.createElement("div");
+    group.className=siteClass(siteName);
+
+    const title=document.createElement("h3");
+    title.textContent=siteName+" ("+groups[siteName].length+" kupon)";
+    group.appendChild(title);
+
+    groups[siteName].forEach(item=>{
+      const coupon=item.coupon;
+      const index=item.index;
+      const card=document.createElement("div");
+
+const couponColorClass=
+  coupon.status==="Kaybetti"
+    ? "coupon-lost"
+    : coupon.status==="Kazandı"
+      ? "coupon-won"
+      : coupon.status==="İptal"
+        ? "coupon-cancelled"
+        : "coupon-waiting";
+
+card.className="coupon "+couponColorClass;
+
+const amount=Number(coupon.amount)||0;
+const odd=Number(coupon.odd)||0;
+const statusClass="status-"+coupon.status.replace(/İ/g,"i").toLowerCase();
+
+card.style.setProperty("--site",firarSiteColor(coupon.site));
+
+const payValue=coupon.status==="İptal"?amount:amount*odd;
+const payLabel=
+  coupon.status==="Bekliyor" ? "Olası kazanç" :
+  coupon.status==="İptal" ? "İade" : "Kazanç";
+const payClass=
+  coupon.status==="Kazandı" ? "pay-won" :
+  coupon.status==="Kaybetti" ? "pay-lost" :
+  coupon.status==="İptal" ? "pay-cancel" : "pay-wait";
+const matchTotal=(coupon.matches||[]).length;
+const matchWon=(coupon.matches||[]).filter(m=>m.result==="Kazandı").length;
+
+card.innerHTML=
+  '<div class="coupon-head">'+
+    '<span class="site-badge">'+firarEsc(coupon.site||"")+'</span>'+
+    '<span class="coupon-status '+statusClass+'">'+coupon.status+'</span>'+
+  '</div>'+
+  '<div class="coupon-info">'+
+    '<div><small>Tutar</small><b>'+amount.toFixed(2)+' TL</b></div>'+
+    '<div><small>Oran</small><b>'+odd.toFixed(2)+'</b></div>'+
+    '<div class="'+payClass+'"><small>'+payLabel+'</small><b>'+payValue.toFixed(2)+' TL</b></div>'+
+  '</div>'+
+  '<div class="coupon-progress">'+
+    '<small>'+matchWon+' / '+matchTotal+' maç tuttu</small>'+
+    '<small>'+firarEsc(coupon.date||"")+'</small>'+
+  '</div>'+
+  (coupon.note && coupon.note.trim()
+    ? '<small class="coupon-note">Not: '+firarEsc(coupon.note.trim())+'</small>'
+    : '');
+
+const tools=document.createElement("div");
+tools.className="coupon-tools";
+tools.hidden=true;
+
+const siteSelect=document.createElement("select");
+
+[
+  "HızlıCasino",
+  "MegaBahis",
+  "OdeonBet",
+  "PusulaBet",
+  "EgeBet",
+  "RoboBet",
+  "PinBahis",
+  "OlaBahis",
+  "MaltCasino",
+  "DumanBet",
+  "Yekbet",
+  "Sekabet"
+]
+
+.forEach(name=>{
+  const option=new Option(name,name);
+  option.selected=coupon.site===name;
+  siteSelect.add(option);
+});
+
+siteSelect.onchange=()=>{
+  coupon.site=siteSelect.value;
+  localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+  render();
+};
+
+tools.append("Site ",siteSelect);
+
+const status=document.createElement("select");
+
+["Bekliyor","Kazandı","Kaybetti","İptal"].forEach(value=>{
+  const option=new Option(value,value);
+  option.selected=coupon.status===value;
+  status.add(option);
+});
+
+status.onchange=()=>{
+  coupon.status=status.value;
+  localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+  render();
+};
+
+tools.append(" Durum ",status);
+
+const pickEditor=document.createElement("div");
+pickEditor.className="pick-editor";
+
+(coupon.matches||[]).forEach(m=>{
+  const line=document.createElement("label");
+  const label=document.createElement("span");
+  label.textContent=m.name||"Maç";
+
+  const choose=document.createElement("select");
+  const list=firarPickList();
+  if(m.pick && !list.includes(m.pick))list.unshift(m.pick);
+  list.forEach(text=>choose.add(new Option(text,text)));
+  choose.value=m.pick||"MS 1";
+
+  choose.onchange=()=>{
+    m.pick=choose.value;
+    m.result="Bekliyor";
+    m.done=false;
+    localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+    render();
+    checkResults();
+  };
+
+  line.append(label,choose);
+  pickEditor.appendChild(line);
+});
+
+tools.appendChild(pickEditor);
+
+const toggle=document.createElement("button");
+toggle.className="toggle-matches";
+toggle.type="button";
+
+const matchList=document.createElement("div");
+matchList.className="match-list";
+
+let open=coupon.matchesOpen===true;
+matchList.hidden=!open;
+
+function updateMatchButton(){
+  toggle.textContent=open
+    ? "Maçları gizle"
+    : (coupon.matches||[]).length+
+      " maç — Ayrıntıları göster";
+}
+
+updateMatchButton();
+
+toggle.onclick=function(event){
+  event.preventDefault();
+  event.stopPropagation();
+
+  open=!open;
+  coupon.matchesOpen=open;
+  matchList.hidden=!open;
+
+  updateMatchButton();
+
+  localStorage.setItem(
+    "firar_coupons",
+    JSON.stringify(coupons)
+  );
+};
+
+matchList.hidden=false;
+card.appendChild(matchList);
+
+
+(coupon.matches||[]).forEach(match=>{
+  const row=document.createElement("div");
+  const result=match.result||"Bekliyor";
+
+  const state=
+    match.live && result==="Bekliyor" ? "live" :
+    result==="Kazandı" ? "won" :
+    result==="Kaybetti" ? "lost" :
+    result==="Bekliyor" ? "wait" : "unk";
+  row.className="m-row m-"+state;
+
+  const hasScore=match.homeScore!=null&&match.awayScore!=null;
+  const nowScore=match.liveScore||(hasScore?match.homeScore+"-"+match.awayScore:"");
+  const right=
+    match.live
+      ? (match.liveText||"Canlı")+(nowScore?" · "+nowScore:"")+
+        (match.extraTime&&hasScore?" (90 dk: "+match.homeScore+"-"+match.awayScore+")":"")
+      : hasScore
+        ? match.homeScore+"-"+match.awayScore+(match.extraTime?" (90 dk)":"")
+        : result==="Bekliyor" ? "Başlamadı" : result;
+
+  row.innerHTML=
+    '<span class="m-dot"></span>'+
+    '<div class="m-main"><div class="m-name"></div><div class="m-pick"></div></div>'+
+    '<div class="m-right"></div>';
+  row.querySelector(".m-name").textContent=match.name||"Maç";
+  row.querySelector(".m-pick").textContent=
+    (match.pick||"Seçim yok")+
+    (match.corners
+      ? " · Korner "+match.corners.home+"-"+match.corners.away+
+        " ("+(match.corners.home+match.corners.away)+")"
+      : "");
+  row.querySelector(".m-right").textContent=right;
+
+  matchList.appendChild(row);
+});
+
+
+  
+
+const editButton=document.createElement("button");
+editButton.textContent="Düzenle";
+editButton.className="edit-coupon";
+
+editButton.onclick=()=>{
+  const newAmount=prompt(
+    "Kupon tutarını yazın:",
+    coupon.amount
+  );
+
+  if(newAmount===null)return;
+
+  const newOdd=prompt(
+    "Toplam oranı yazın:",
+    coupon.odd
+  );
+
+  if(newOdd===null)return;
+
+  const amount=Number(
+    String(newAmount).replace(",", ".")
+  );
+
+  const odd=Number(
+    String(newOdd).replace(",", ".")
+  );
+
+  if(!Number.isFinite(amount) || amount<=0){
+    alert("Tutar geçerli değil.");
+    return;
+  }
+
+  if(!Number.isFinite(odd) || odd<=0){
+    alert("Oran geçerli değil.");
+    return;
+  }
+
+  const newNote=prompt(
+    "Notu yazın:",
+    coupon.note||""
+  );
+
+  coupon.amount=amount;
+  coupon.odd=odd;
+
+  if(newNote!==null){
+    coupon.note=newNote.trim();
+  }
+
+  localStorage.setItem(
+    "firar_coupons",
+    JSON.stringify(coupons)
+  );
+
+  render();
+};
+
+const deleteButton=document.createElement("button");
+deleteButton.className="delete-coupon";
+deleteButton.textContent="Sil";
+
+deleteButton.onclick=()=>{
+  if(!confirm("Bu kupon silinsin mi?")){
+    return;
+  }
+
+  const realIndex=coupons.indexOf(coupon);
+
+  if(realIndex!==-1){
+    coupons.splice(realIndex,1);
+  }
+
+  localStorage.setItem(
+    "firar_coupons",
+    JSON.stringify(coupons)
+  );
+
+  render();
+};
+
+tools.appendChild(editButton);
+tools.appendChild(deleteButton);
+
+const manage=document.createElement("button");
+manage.type="button";
+manage.className="coupon-manage";
+manage.textContent="Yönet ▾";
+manage.onclick=()=>{
+  tools.hidden=!tools.hidden;
+  manage.textContent=tools.hidden?"Yönet ▾":"Kapat ▴";
+};
+
+card.appendChild(manage);
+card.appendChild(tools);
+
+group.appendChild(card);
+
+    });
+
+    savedBox.appendChild(group);
+  });
+
+  if(!visibleCoupons.length
+){
+    savedBox.innerHTML="<p>Henüz kayıtlı kupon yok.</p>";
+  }
+
+  if(!FIRAR_VIEWER){
+    localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+    firarScheduleSync();
+  }
+}
+
+function addCheckButton(){
+  const box=$("statusChart").parentElement;
+
+  if(document.getElementById("checkResults")){
+    return;
+  }
+
+  const button=document.createElement("button");
+  button.id="checkResults";
+  button.textContent="Sonuçları şimdi kontrol et";
+
+  button.onclick=async()=>{
+    button.disabled=true;
+    button.textContent="Kontrol ediliyor...";
+    await checkResults();
+    button.disabled=false;
+    button.textContent="Sonuçları şimdi kontrol et";
+  };
+
+  box.appendChild(button);
+}
+function addMatchSearch(){
+  if(document.getElementById("matchSearchBox")) return;
+
+  const box=document.createElement("div");
+  box.className="box";
+  box.id="matchSearchBox";
+
+  box.innerHTML=
+    "<h3>Maç ara</h3>"+
+    "<input id='matchSearchInput' "+
+    "placeholder='Örn: Lincoln City Stoke City'>"+
+    "<button id='matchSearchButton'>Maç ara</button>"+
+    "<div id='matchSearchResults'></div>";
+
+  const teamBox=$("team").closest(".box");
+  teamBox.parentNode.insertBefore(box,teamBox.nextSibling);
+
+  $("matchSearchButton").onclick=async()=>{
+    const text=$("matchSearchInput").value.trim();
+
+    if(!api){
+      alert("Önce API anahtarını kaydedin.");
+      return;
+    }
+
+    if(!text){
+      alert("Aranacak maç adını yazın.");
+      return;
+    }
+
+    $("matchSearchResults").textContent="Maç aranıyor...";
+
+    try{
+      const response=await fetch(
+        url("searchevents.php?e="+encodeURIComponent(text))
+      );
+      const data=await response.json();
+      const results=data.event||[];
+
+      $("matchSearchResults").innerHTML="";
+
+      if(!results.length){
+        $("matchSearchResults").textContent=
+          "Maç bulunamadı. Takım adlarını kısaltarak tekrar deneyin.";
+        return;
+      }
+
+      results.forEach(match=>{
+        const row=document.createElement("div");
+        row.className="item";
+
+        row.innerHTML=
+          "<b>"+(match.strHomeTeam||"")+
+          " - "+(match.strAwayTeam||"")+
+          "</b><br><small>"+
+          (match.dateEvent||"")+" "+
+          (match.strTime||"")+" — "+
+          (match.strLeague||"")+
+          "</small>";
+
+        const button=document.createElement("button");
+        button.textContent="Kupona ekle";
+
+        button.onclick=()=>{
+          if(!chosen.some(x=>x.id===match.idEvent)){
+            chosen.push({
+              id:match.idEvent,
+              name:(match.strHomeTeam||"")+" - "+
+                (match.strAwayTeam||""),
+              pick:"MS 1"
+            });
+            drawChosen();
+          }
+        };
+
+        row.appendChild(button);
+        $("matchSearchResults").appendChild(row);
+      });
+    }catch(error){
+      $("matchSearchResults").textContent=
+        "Arama yapılamadı: "+error.message;
+    }
+  };
+}
+
+function setupSofaImport(){
+  $("sofaImportButton").onclick=()=>{
+    const file=$("sofaFile").files[0];
+
+    if(!file){
+      alert("Önce JSON dosyasını seçin.");
+      return;
+    }
+
+    const reader=new FileReader();
+
+    reader.onload=()=>{
+      try{
+        const list=JSON.parse(reader.result);
+
+        if(!Array.isArray(list)){
+          throw new Error("JSON listesi bekleniyor.");
+        }
+
+        let added=0;
+
+        list.forEach(item=>{
+          if(!item.sofaId)return;
+
+          const id="sofa_"+item.sofaId;
+
+          if(!chosen.some(match=>match.id===id)){
+            chosen.push({
+              id,
+              sofaId:item.sofaId,
+              source:"sofascore",
+              name:item.name||"SofaScore maçı",
+              pick:"MS 1"
+            });
+
+            added++;
+          }
+        });
+
+        drawChosen();
+
+        $("sofaImportMessage").textContent=
+          added+" maç kupon alanına aktarıldı.";
+      }catch(error){
+        $("sofaImportMessage").textContent=
+          "JSON okunamadı: "+error.message;
+      }
+    };
+
+    reader.readAsText(file);
+  };
+}
+function setupSofaTab(){
+  const tabbar=document.createElement("div");
+  tabbar.className="tabbar";
+
+  const panelButton=document.createElement("button");
+  panelButton.textContent="Panel";
+  panelButton.className="tab-active";
+
+  const sofaButton=document.createElement("button");
+  sofaButton.textContent="SofaScore Maç Ekle";
+
+  tabbar.append(panelButton,sofaButton);
+  document.body.insertBefore(tabbar,document.querySelector("div.box"));
+
+  const sofaBox=document.createElement("div");
+  sofaBox.className="box sofa-tab-box";
+  sofaBox.hidden=true;
+
+  sofaBox.innerHTML=`
+    <h3>SofaScore’dan Maç Ekle</h3>
+    <input id="sofaTeamSearch" placeholder="Takım adı yazın">
+    <button id="sofaTeamButton">Takım ara</button>
+    <div id="sofaTeams"></div>
+
+   <h3>Son kullanılan maçlar</h3>
+<button id="clearRecentSofa">Tümünü temizle</button>
+<div id="recentSofaMatches"></div>
+
+  `;
+
+  document.body.insertBefore(sofaBox,tabbar.nextSibling);
+
+  const mainItems=[...document.body.children].filter(x=>
+    x!==document.querySelector("h1") &&
+    x!==tabbar &&
+    x!==sofaBox &&
+    x.tagName!=="SCRIPT"
+  );
+
+  function showPanel(){
+    sofaBox.hidden=true;
+    mainItems.forEach(x=>x.hidden=false);
+    panelButton.className="tab-active";
+    sofaButton.className="";
+  }
+
+  function showSofa(){
+    sofaBox.hidden=false;
+    mainItems.forEach(x=>x.hidden=true);
+    panelButton.className="";
+    sofaButton.className="tab-active";
+    drawRecentSofa();
+  }
+
+  panelButton.onclick=showPanel;
+  sofaButton.onclick=showSofa;
+
+  let recent=JSON.parse(
+    localStorage.getItem("firar_recent_sofa")||"[]"
+  );
+
+  function addToCoupon(match){
+    const id="sofa_"+match.sofaId;
+
+    if(!chosen.some(x=>x.id===id)){
+      chosen.push({
+        id,
+        sofaId:match.sofaId,
+        source:"sofascore",
+        name:match.name,
+        pick:"MS 1"
+      });
+
+      drawChosen();
+    }
+
+    recent=[
+      match,
+      ...recent.filter(x=>String(x.sofaId)!==String(match.sofaId))
+    ].slice(0,20);
+
+    localStorage.setItem(
+      "firar_recent_sofa",
+      JSON.stringify(recent)
+    );
+
+    drawRecentSofa();
+  }
+
+  function drawRecentSofa(){
+    const area=$("recentSofaMatches");
+
+    if(!recent.length){
+      area.innerHTML="<p>Henüz kayıtlı maç yok.</p>";
+      return;
+    }
+
+    area.innerHTML="";
+
+    recent.forEach(match=>{
+      const row=document.createElement("div");
+      row.className="recent-match";
+
+      const text=document.createElement("span");
+      text.textContent=match.name+" — "+(match.date||"");
+
+      const actions=document.createElement("span");
+
+const addButton=document.createElement("button");
+addButton.textContent="Kupona ekle";
+addButton.onclick=()=>addToCoupon(match);
+
+const deleteButton=document.createElement("button");
+deleteButton.textContent="Sil";
+deleteButton.style.background="#b91c1c";
+
+deleteButton.onclick=()=>{
+  recent=recent.filter(
+    item=>String(item.sofaId)!==String(match.sofaId)
+  );
+
+  localStorage.setItem(
+    "firar_recent_sofa",
+    JSON.stringify(recent)
+  );
+
+  drawRecentSofa();
+};
+
+actions.append(addButton,deleteButton);
+row.append(text,actions);
+area.appendChild(row);
+
+    });
+  }
+
+  $("sofaTeamButton").onclick=async()=>{
+    const query=$("sofaTeamSearch").value.trim();
+
+    if(!query){
+      alert("Takım adı yazın.");
+      return;
+    }
+
+    $("sofaTeams").textContent="Aranıyor...";
+
+    try{
+      const response=await fetch(
+        "https://www.sofascore.com/api/v1/search/all?q="+
+        encodeURIComponent(query)
+      );
+
+      const data=await response.json();
+ 
+const excludedWords=
+  /basket|basketbol|volley|voleybol|women|woman|kadın|female|u19|u20|u21|u18|u17|youth|genç|junior|academy|reserve|b takım|ii takım/i;
+
+const teams=(data.results||[])
+  .map(x=>x.entity)
+  .filter(team=>{
+    if(!team || !team.id || !team.name){
+      return false;
+    }
+
+    const name=String(team.name);
+    const sport=String(
+      team.sport?.slug ||
+      team.sport?.name ||
+      ""
+    ).toLowerCase();
+
+    const category=String(
+      team.category?.name ||
+      ""
+    );
+
+    const entityType=String(
+      team.entityType ||
+      team.type ||
+      ""
+    ).toLowerCase();
+
+    const isTeam=
+      entityType==="team" ||
+      Boolean(team.teamColors);
+
+    const isFootball=
+      !sport ||
+      sport==="football" ||
+      sport==="soccer";
+
+    return isTeam &&
+      isFootball &&
+      !excludedWords.test(name) &&
+      !excludedWords.test(category);
+  })
+  .slice(0,8);
+
+
+      $("sofaTeams").innerHTML="";
+
+      teams.forEach(team=>{
+        const row=document.createElement("div");
+        row.className="item";
+        row.innerHTML="<b>"+team.name+"</b>";
+
+        const button=document.createElement("button");
+        button.textContent="Yaklaşan maçları göster";
+        button.onclick=()=>loadSofaMatches(team.id,row);
+
+        row.appendChild(button);
+        $("sofaTeams").appendChild(row);
+      });
+
+      if(!teams.length){
+        $("sofaTeams").textContent="Takım bulunamadı.";
+      }
+    }catch(error){
+      $("sofaTeams").textContent="SofaScore erişilemedi.";
+    }
+  };
+$("sofaTeamSearch").addEventListener("keydown",function(event){
+  if(event.key==="Enter"){
+    event.preventDefault();
+    $("sofaTeamButton").click();
+  }
+});
+
+  async function loadSofaMatches(teamId,row){
+    row.innerHTML="Maçlar yükleniyor...";
+
+    try{
+      const response=await fetch(
+        "https://www.sofascore.com/api/v1/team/"+
+        teamId+"/events/next/0"
+      );
+
+      const data=await response.json();
+      row.innerHTML="";
+
+      (data.events||[]).slice(0,10).forEach(event=>{
+        const home=event.homeTeam?.name||"Ev sahibi";
+        const away=event.awayTeam?.name||"Deplasman";
+        const date=event.startTimestamp
+          ? new Date(event.startTimestamp*1000)
+              .toLocaleString("tr-TR")
+          : "";
+
+        const match={
+          sofaId:event.id,
+          name:home+" - "+away,
+          date
+        };
+
+        const item=document.createElement("div");
+        item.className="sofa-match";
+        item.innerHTML="<b>"+match.name+
+          "</b><br><small>"+date+"</small>";
+
+        const button=document.createElement("button");
+        button.textContent="Kupona ekle";
+        button.onclick=()=>addToCoupon(match);
+
+        item.appendChild(button);
+        row.appendChild(item);
+      });
+    }catch(error){
+      row.textContent="Maçlar alınamadı.";
+    }
+  }
+
+  drawRecentSofa();
+$("clearRecentSofa").onclick=()=>{
+  if(!recent.length)return;
+
+  if(!confirm("Son kullanılan tüm maçlar silinsin mi?")){
+    return;
+  }
+
+  recent=[];
+
+  localStorage.setItem(
+    "firar_recent_sofa",
+    JSON.stringify(recent)
+  );
+
+  drawRecentSofa();
+};
+
+}
+
+setupSofaTab();
+
+setupSofaImport();
+
+addCheckButton();
+drawChosen();
+updatePossible();
+render();
+
+checkResults();
+
+setInterval(()=>{
+  checkResults();
+},60000);
+
+function pasteNumber(text){
+    const m=String(text||"").match(/\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d[\d.,]*/);
+  if(!m)return null;
+    let s=m[0].replace(/ /g,"").replace(/[.,]$/,"");
+  if(s.includes(".")&&s.includes(",")){
+    s=s.replace(/\./g,"").replace(",",".");
+  }else if(s.includes(",")){
+    s=s.replace(",",".");
+  }
+  const n=Number(s);
+  return Number.isFinite(n)?n:null;
+}
+
+function pasteFindValue(lines,words){
+  for(let i=0;i<lines.length;i++){
+    const low=lines[i].replace(/İ/g,"i").toLowerCase();
+    if(!words.some(w=>low.includes(w)))continue;
+    if(low.includes("kazan")||low.includes("getiri"))continue;
+    const same=pasteNumber(lines[i]);
+    if(same!==null)return same;
+    if(i+1<lines.length){
+      const next=pasteNumber(lines[i+1]);
+      if(next!==null)return next;
+    }
+  }
+  return null;
+}
+
+function readCouponText(text){
+  const lines=String(text||"")
+    .split(/\r?\n/)
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+  const letters=x=>(x.match(/\p{L}/gu)||[]).length;
+  const matches=[];
+
+  lines.forEach(line=>{
+        line.split(/\s+\/\s+|,\s*/).forEach(part=>{
+            let m=part.match(/^(.+?)\s+(?:[-–]|vs\.?)\s+(.+)$/i);
+      if(!m && (part.match(/[-–]/g)||[]).length===1){
+        m=part.match(/^(.+?)[-–](.+)$/);
+      }
+
+      /* Birden fazla tire: "Royal Antwerp-Oud-Heverlee Leuven" gibi.
+         Her bölme ihtimali saklanır, SofaScore'da hangisi varsa o seçilir. */
+      let alts=null;
+      if(!m && (part.match(/[-–]/g)||[]).length>1 && !/\d/.test(part)){
+        alts=[...part.matchAll(/[-–]/g)]
+          .map(x=>({home:part.slice(0,x.index).trim(),away:part.slice(x.index+1).trim()}))
+          .filter(x=>letters(x.home)>=2&&letters(x.away)>=2);
+        if(alts.length)m=[part,alts[0].home,alts[0].away];
+      }
+      if(!m)return;
+      const home=m[1].trim();
+      const away=m[2].replace(/\s+(pusulabet\s+)?özel\s+oran.*$/i,"").trim();
+      if(letters(home)<2||letters(away)<2)return;
+      const name=home+" - "+away;
+      if(!matches.some(x=>x.name===name)){
+        matches.push({name:name,home:home,away:away,alts:(alts&&alts.length>1)?alts:null});
+      }
+    });
+  });
+
+  /* Alt alta yazılmış maçlar: ev sahibi / "-" / deplasman (HızlıCasino kombine) */
+  lines.forEach((line,i)=>{
+    if(!/^[-–]$/.test(line))return;
+    const home=lines[i-1]||"";
+    const away=lines[i+1]||"";
+    if(letters(home)<2||letters(away)<2)return;
+    const name=home+" - "+away;
+    if(matches.some(x=>x.name===name))return;
+    const isMarket=x=>
+      /,/.test(x) ||
+      (/sonucu|üst\/alt|karşılıklı|çifte|korner|handikap|yarı|sayı/i.test(x) &&
+       !/erken sonuç/i.test(x));
+    let k=i-2;
+    while(k>i-6 && k>0 && !isMarket(lines[k]))k--;
+    if(!isMarket(lines[k]||""))k=i-2;
+    const pick=lines[k-1]||"";
+    const market=lines[k]||"";
+    const auto=pasteBlockPick(pick,market,home,away);
+    matches.push({
+      name:name,home:home,away:away,
+      blockPick:auto||(market+": "+pick)
+    });
+  });
+
+  /* "Takımlar" başlığının altında ev sahibi / deplasman (EgeBet canlı) */
+  lines.forEach((line,i)=>{
+    if(!/^(takımlar|teams)$/i.test(line))return;
+    const home=lines[i+1]||"";
+    const away=lines[i+2]||"";
+    if(letters(home)<2||letters(away)<2)return;
+    const name=home+" - "+away;
+    if(matches.some(x=>x.name===name))return;
+    const market=(lines[i-1]||"").replace(/^\(\s*\d+\s*[:\-]\s*\d+\s*\)\s*/,"");
+    const pick=lines[i-2]||"";
+    const auto=pasteBlockPick(pick,market,home,away);
+    matches.push({
+      name:name,home:home,away:away,
+      blockPick:auto||(market+": "+pick)
+    });
+  });
+
+  /* Alt alta: ev sahibi / deplasman / saat / tarih / seçim (OlaBahis kombine) */
+  lines.forEach((line,i)=>{
+    if(!/^\d{1,2}:\d{2}$/.test(line))return;
+    if(!/^\d{1,2}[./]\d{1,2}[./]\d{4}$/.test(lines[i+1]||""))return;
+    const home=lines[i-2]||"";
+    const away=lines[i-1]||"";
+    if(letters(home)<2||letters(away)<2)return;
+    if(/beklemede|kazandı|kaybetti|kombine|iptal/i.test(home+" "+away))return;
+    const name=home+" - "+away;
+    if(matches.some(x=>x.name===name))return;
+    const pickLine=lines[i+2]||"";
+    matches.push({
+      name:name,home:home,away:away,
+      blockPick:pasteLinePick(pickLine,home,away)||pickLine
+    });
+  });
+
+  return {
+    amount:
+     pasteFindValue(lines,["tutar","yatır","miktar"])??pasteAmountExtra(lines),
+    odd:
+      pasteTotalOdd(lines) ??
+            pasteFindValue(lines,["oran"]) ?? pasteOddExtra(lines),
+    matches:matches
+  };
+}
+
+$("pasteRead").onclick=()=>{
+  const r=readCouponText($("pasteText").value);
+  const box=$("pasteResult");
+  box.innerHTML="";
+
+  const add=text=>{
+    const line=document.createElement("div");
+    line.textContent=text;
+    box.appendChild(line);
+  };
+
+  add("Tutar: "+(r.amount??"bulunamadı"));
+  add("Oran: "+(r.odd??"bulunamadı"));
+  add("Bulunan maç sayısı: "+r.matches.length);
+  r.matches.forEach((m,i)=>add((i+1)+". "+m.name+(m.blockPick?"  →  "+m.blockPick:"")));
+};
+
+
+
+
+
+let pasteFound=[];
+
+function pasteWords(name){
+  const skip=["fc","cf","sc","sk","fk","kf","ac","as","afc","bk","if","cd","ud","sv","club","calcio","the"];
+  return String(name||"")
+    .replace(/İ/g,"i")
+    .toLowerCase()
+    .replace(/æ/g,"ae").replace(/ø/g,"o").replace(/ß/g,"ss").replace(/ı/g,"i")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g," ")
+    .trim()
+    .split(" ")
+    .filter(w=>w && !skip.includes(w));
+}
+
+function pasteSameTeam(text,team){
+  const alias=firarAlias(text);
+  if(alias && pasteSameTeam(alias,team))return true;
+
+  const a=pasteWords(text);
+  if(!a.length||!team)return false;
+
+  const names=[team.name,team.shortName,team.nameCode].filter(Boolean);
+
+  return names.some(name=>{
+    const b=pasteWords(name);
+    if(!b.length)return false;
+    if(a.join("")===b.join(""))return true;
+
+    const small=a.length<=b.length?a:b;
+    const big=a.length<=b.length?b:a;
+
+    return small.every(w=>
+      big.some(v=>
+        (v.startsWith(w)||w.startsWith(v)) &&
+        Math.min(v.length,w.length)>=3
+      )
+    );
+  });
+}
+
+async function pasteSearchTeams(query){
+  const alias=firarAlias(query);
+  let teams=alias ? await pasteSearchTeamsOnce(alias) : [];
+  if(!teams.length)teams=await pasteSearchTeamsOnce(query);
+  if(!teams.length){
+    const words=pasteWords(query).filter(w=>w.length>=4);
+    for(const word of words.slice(0,2)){
+      teams=await pasteSearchTeamsOnce(word);
+      if(teams.length)break;
+    }
+  }
+  return teams;
+}
+
+async function pasteSearchTeamsOnce(query){
+  const response=await fetch(
+    "https://www.sofascore.com/api/v1/search/all?q="+
+    encodeURIComponent(query)
+  );
+  const data=await response.json();
+
+  const excluded=
+    /women|woman|kadın|female|u19|u20|u21|u23|u18|u17|youth|genç|junior|academy|reserve/i;
+
+  return (data.results||[])
+    .filter(x=>x.type==="team")
+    .map(x=>x.entity)
+    .filter(team=>{
+      if(!team||!team.id||!team.name)return false;
+      const sport=String(team.sport?.slug||"football");
+            return (sport==="football"||sport==="basketball") &&
+        !excluded.test(team.name);
+    })
+        .slice(0,5);
+}
+
+async function pasteTeamEvents(teamId){
+  let events=[];
+  for(const kind of ["next","last"]){
+    try{
+      const response=await fetch(
+        "https://www.sofascore.com/api/v1/team/"+
+        teamId+"/events/"+kind+"/0"
+      );
+      const data=await response.json();
+      events=events.concat(data.events||[]);
+    }catch(error){}
+  }
+  return events;
+}
+
+async function pasteFindMatch(m){
+  const now=Date.now()/1000;
+  const tries=[
+    {search:m.home,other:m.away,side:"home"},
+    {search:m.away,other:m.home,side:"away"}
+  ];
+  let best=null;
+
+  for(const t of tries){
+    const teams=await pasteSearchTeams(t.search);
+
+    for(const team of teams){
+      const events=await pasteTeamEvents(team.id);
+
+      events.forEach(e=>{
+        const mine=t.side==="home"?e.homeTeam:e.awayTeam;
+        const rival=t.side==="home"?e.awayTeam:e.homeTeam;
+        if(!mine||mine.id!==team.id)return;
+        if(!pasteSameTeam(t.other,rival))return;
+
+        if(!best ||
+          Math.abs(e.startTimestamp-now)<
+          Math.abs(best.startTimestamp-now)){
+          best=e;
+        }
+      });
+    }
+
+    if(best)return best;
+  }
+  return null;
+}
+
+
+async function pasteFindAll(){
+  const r=readCouponText($("pasteText").value);
+  const box=$("pasteResult");
+  box.innerHTML="";
+  pasteFound=[];
+
+  if(!r.matches.length){
+    box.textContent="Metinde maç bulunamadı.";
+    return;
+  }
+
+  for(const m of r.matches){
+    const line=document.createElement("div");
+    line.textContent="… "+m.name+" aranıyor";
+    box.appendChild(line);
+
+    try{
+       const e=await pasteFindAny(m);
+
+      if(e){
+        const name=e.homeTeam.name+" - "+e.awayTeam.name;
+        const date=new Date(e.startTimestamp*1000)
+          .toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"});
+        line.textContent="✓ "+m.name+"  →  "+name+" ("+date+")";
+        line.style.color="#4ade80";
+        if(e.loose){line.style.color="#facc15";line.textContent+="  ← isim farklı, kontrol edin";}
+      pasteFound.push({sofaId:e.id,name:name,date:date,home:m.home,away:m.away,blockPick:m.blockPick});
+      }else{
+        line.textContent="✗ "+m.name+"  →  SofaScore'da bulunamadı";
+        line.style.color="#f87171";
+      }
+    }catch(error){
+      line.textContent="✗ "+m.name+"  →  SofaScore'a ulaşılamadı";
+      line.style.color="#f87171";
+    }
+  }
+}
+
+$("pasteFind").onclick=pasteFindAll;
+
+$("pasteAdd").onclick=()=>{
+  if(!pasteFound.length){
+    alert("Önce SofaScore'da bul düğmesine basın.");
+    return;
+  }
+
+  const r=readCouponText($("pasteText").value);
+  let added=0;
+
+  pasteFound.forEach(m=>{
+    const id="sofa_"+m.sofaId;
+    if(chosen.some(x=>x.id===id))return;
+
+    chosen.push({
+      id:id,
+      sofaId:m.sofaId,
+      source:"sofascore",
+      name:m.name,
+      pick:pasteSmartPick($("pasteText").value,m)
+    });
+    added++;
+  });
+
+  if(r.amount!==null)$("amount").value=r.amount;
+  if(r.odd!==null)$("odd").value=r.odd;
+
+  drawChosen();
+  updatePossible();
+
+  const siteFound=pasteDetectSite($("pasteText").value);
+  if(siteFound){
+    $("site").value=siteFound;
+    $("site").classList.remove("need-site");
+  }else{
+    $("site").value="";
+    $("site").classList.add("need-site");
+  }
+
+  alert(added+" maç kupona eklendi."+
+    (siteFound ? " Site: "+siteFound+"." : " Site tanınamadı, lütfen siteyi seçin.")+
+    " Seçimleri kontrol edip Kuponu kaydet'e basın.");
+};
+
+function pastePick(text,m){
+  const all=String(text||"");
+  const low=all.replace(/İ/g,"i").toLowerCase();
+
+  if(low.includes("karşılıklı gol olmaz"))return "KG Yok";
+  if(low.includes("karşılıklı gol olur"))return "KG Var";
+
+  const goals=low.match(/müsabakalarda\s+(\d)[.,]5\s*(üst|alt)/);
+  if(goals){
+    const pick=goals[1]+".5 "+(goals[2]==="üst"?"Üst":"Alt");
+    if(["2.5 Üst","2.5 Alt","3.5 Üst","3.5 Alt"].includes(pick))return pick;
+  }
+
+    const line=all.split(/\r?\n/).find(x=>/kazanır|\bwins?\b/i.test(x));
+
+  if(line && m.home){
+    const winners=line
+                        .split(/kazanır|[iİ]lk yar|\bwins?\b/i)[0]
+            .split(/&|,|\s+ve\s+|\s+and\s+/)
+      .map(x=>x.trim())
+      .filter(Boolean);
+
+            const half=(/[iİ]lk yar/i.test(line) && /önde/i.test(line)) || /first hal(f|ves)/i.test(line);
+    if(winners.some(w=>pasteSameTeam(w,{name:m.home})))return half?"İY 1 / MS 1":"MS 1";
+    if(winners.some(w=>pasteSameTeam(w,{name:m.away})))return half?"İY 2 / MS 2":"MS 2";
+  }
+
+  return "MS 1";
+}
+
+const pasteAllPicks=[
+  "MS 1","MS X","MS 2",
+  "Çifte Şans 1X","Çifte Şans X2","Çifte Şans 12",
+  "2.5 Üst","2.5 Alt","3.5 Üst","3.5 Alt",
+  "Ev sahibi takım 1.5 Üst","Deplasman takım 1.5 Üst",
+  "İY 2.5 Üst","İY 2.5 Alt","İY 1.5 Üst","İY 1.5 Alt",
+    "2Y 0.5 Üst","2Y 0.5 Alt","2Y 1.5 Üst","2Y 1.5 Alt","2Y 2.5 Üst","2Y 2.5 Alt",
+  "KG Var","KG Yok",
+  "İY 1","İY X","İY 2",
+  "İY 1 / MS 1","İY 1 / MS X","İY 1 / MS 2",
+  "İY X / MS 1","İY X / MS X","İY X / MS 2",
+  "İY 2 / MS 1","İY 2 / MS X","İY 2 / MS 2",
+  "Korner 8.5 Üst","Korner 8.5 Alt",
+  "Korner 9.5 Üst","Korner 9.5 Alt"
+];
+
+function pasteTokens(text){
+  return String(text||"")
+    .replace(/İ/g,"i")
+    .toLowerCase()
+    .replace(/(\d),(\d)/g,"$1.$2")
+    .replace(/üstü/g,"üst").replace(/altı(?=\W|$)/g,"alt")
+    .replace(/ilk\s*yarı|ilk\s*yari/g," iy ")
+    .replace(/ikinci\s*yarı|ikinci\s*yari|second\s*half/g," 2y ")
+    .replace(/maç\s*sonucu|maç\s*sonu/g," ms ")
+    .replace(/karşılıklı\s*gol\s*(olur|var)/g," kg var ")
+    .replace(/karşılıklı\s*gol\s*(olmaz|yok)/g," kg yok ")
+    .replace(/takımlar\s*gol\s*atar/g," kg var ")
+    .replace(/\bkg\s*(olmaz|yok)/g," kg yok ")
+    .replace(/\bkg\s*(olur|var)/g," kg var ")
+    .replace(/köşe\s*vuruşu/g," korner ")
+    .replace(/ı/g,"i")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9.]+/g," ")
+    .split(" ")
+    .map(w=>w.replace(/^\.+|\.+$/g,""))
+    .filter(w=>w && w!=="takim");
+}
+
+function pasteSmartPick(text,m){
+  if(m && m.blockPick)return m.blockPick;
+  const sideText=String(text||"").replace(/İ/g,"i").toLowerCase();
+  if(/deplasman takım\S* kazanır/.test(sideText))return "MS 2";
+  if(/ev sahib\S*( takım\S*)? kazanır/.test(sideText))return "MS 1";
+  const line=String(text||"")
+    .split(/\r?\n/)
+           .find(x=>/müsabakalarda|maçlarda|karşılaşmalarda|tüm maçlar|tüm takımlar/i.test(x));
+  if(line){
+    const lineLow=line.replace(/İ/g,"i").toLowerCase();
+    const points=
+      lineLow.match(/(\d+)[.,]5\s*(üst|alt)[a-zçğıöşü]*\s*sayı/) ||
+      lineLow.match(/sayı\s*(\d+)[.,]5\s*(üst|alt)/);
+    if(points){
+      return "Toplam Sayı "+points[1]+".5 "+(points[2]==="üst"?"Üst":"Alt");
+    }
+
+    const words=pasteTokens(line);
+    let best=null;
+    let bestScore=0;
+
+    pasteAllPicks.forEach(pick=>{
+      const need=pasteTokens(pick);
+      const left=[...words];
+
+      const all=need.every(w=>{
+        const i=left.indexOf(w);
+        if(i===-1)return false;
+        left.splice(i,1);
+        return true;
+      });
+      if(!all)return;
+
+      let pos=0;
+      const inOrder=need.every(w=>{
+        const i=words.indexOf(w,pos);
+        if(i===-1)return false;
+        pos=i+1;
+        return true;
+      });
+
+      const score=need.length*2+(inOrder?1:0);
+      if(score>bestScore){
+        bestScore=score;
+        best=pick;
+      }
+    });
+
+    if(best)return best;
+  }
+
+  return pastePick(text,m);
+}
+
+async function pasteFindLoose(m){
+  const now=Date.now()/1000;
+  const tries=[
+    {search:m.home,side:"home"},
+    {search:m.away,side:"away"}
+  ];
+
+  for(const t of tries){
+    const teams=await pasteSearchTeams(t.search);
+
+    for(const team of teams){
+      if(!pasteSameTeam(t.search,team))continue;
+
+      const events=await pasteTeamEvents(team.id);
+      const near=events.filter(e=>{
+        const mine=t.side==="home"?e.homeTeam:e.awayTeam;
+        return mine && mine.id===team.id &&
+          Math.abs(e.startTimestamp-now)<48*3600;
+      });
+
+      if(near.length===1){
+        near[0].loose=true;
+        return near[0];
+      }
+    }
+  }
+  return null;
+}
+
+function pasteAmountExtra(lines){
+  /* "Toplam Bahis 100 ₺" — sayı aynı satırda ya da alt satırda, ₺ önde ya da arkada */
+  const stake=pasteFindValue(lines,["toplam bahis","bahis tutarı","bahis miktarı"]);
+  if(stake)return stake;
+
+  for(const line of lines){
+    const low=line.replace(/İ/g,"i").toLowerCase();
+    if(low.includes("bahis") && /(try|tl|₺)\s*$/.test(low)){
+      const n=pasteNumber(line);
+      if(n)return n;
+    }
+  }
+
+  const odd=
+    pasteFindValue(lines,["toplam oran"]) ??
+    pasteFindValue(lines,["oran"]);
+
+  for(let i=0;i<lines.length;i++){
+    const low=lines[i].replace(/İ/g,"i").toLowerCase();
+    if(!low.includes("kazanç")||!odd)continue;
+    const win=pasteNumber(lines[i])??pasteNumber(lines[i+1]);
+    if(win)return Math.round(win/odd*100)/100;
+  }
+  return null;
+}
+
+function pasteOddExtra(lines){
+  const amount=pasteFindValue(lines,["tutar","yatır","miktar"])??pasteAmountExtra(lines);
+  if(!amount)return null;
+
+  for(let i=0;i<lines.length;i++){
+    const low=lines[i].replace(/İ/g,"i").toLowerCase();
+    if(!low.includes("kazanç"))continue;
+    const win=pasteNumber(lines[i])??pasteNumber(lines[i+1]);
+    if(win)return Math.round(win/amount*100)/100;
+  }
+  return null;
+}
+
+function firarSiteColor(name){
+  const colors={
+    "HızlıCasino":"#3b82f6","MegaBahis":"#19c37d","OdeonBet":"#f59e0b",
+    "PusulaBet":"#a855f7","EgeBet":"#14b8a6","RoboBet":"#ef4444",
+    "PinBahis":"#86efac","OlaBahis":"#c084fc","MaltCasino":"#f97316",
+    "DumanBet":"#84cc16","Yekbet":"#60a5fa","Sekabet":"#f43f5e"
+  };
+  return colors[name]||"#60a5fa";
+}
+
+function firarEsc(text){
+  return String(text).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function renderLiveStrip(){
+  const box=$("liveStrip");
+  if(!box)return;
+
+  const live=[];
+  coupons.forEach(c=>(c.matches||[]).forEach(m=>{
+    if(m.live && !live.some(x=>x.sofaId && x.sofaId===m.sofaId)){
+      live.push(m);
+    }
+  }));
+
+  box.innerHTML="";
+  if(!live.length)return;
+
+  const title=document.createElement("span");
+  title.className="live-title";
+  title.textContent="CANLI";
+  box.appendChild(title);
+
+  live.forEach(m=>{
+    const chip=document.createElement("span");
+    chip.className="live-chip";
+    const nowScore=m.liveScore||
+      (m.homeScore!=null&&m.awayScore!=null ? m.homeScore+"-"+m.awayScore : "");
+    const score=nowScore ? "  "+nowScore : "";
+    chip.textContent=(m.liveText||"Canlı")+" · "+(m.name||"Maç")+score;
+    box.appendChild(chip);
+  });
+}
+
+(function(){
+  const box=$("newCouponBox");
+  if(!box)return;
+  try{
+    if(localStorage.getItem("firar_newbox")==="1")box.open=true;
+  }catch(e){}
+  box.addEventListener("toggle",()=>{
+    try{localStorage.setItem("firar_newbox",box.open?"1":"0");}catch(e){}
+  });
+})();
+
+/* ===== Otomatik site seçimi ===== */
+function pasteDetectSite(text){
+  const low=String(text||"")
+    .replace(/İ/g,"i")
+    .toLowerCase()
+    .replace(/ı/g,"i");
+  const flat=low.replace(/[^a-z0-9]/g,"");
+
+  const sites=[
+    ["HızlıCasino","hizlicasino"],["MegaBahis","megabahis"],
+    ["OdeonBet","odeonbet"],["PusulaBet","pusulabet"],
+    ["EgeBet","egebet"],["RoboBet","robobet"],
+    ["PinBahis","pinbahis"],["OlaBahis","olabahis"],
+    ["MaltCasino","maltcasino"],["DumanBet","dumanbet"],
+    ["Yekbet","yekbet"],["Sekabet","sekabet"]
+  ];
+
+  for(const [site,key] of sites){
+    if(flat.includes(key))return site;
+  }
+
+  if(low.includes("toplam bahis") && /min\s*\d+\s*max/.test(low)){
+    return "Yekbet";
+  }
+
+  if(low.includes("bahis bozdur")||low.includes("bahis oynanma")){
+    return "PusulaBet";
+  }
+
+  return "";
+}
+
+$("site").addEventListener("change",()=>{
+  $("site").classList.remove("need-site");
+});
+
+/* ===== Kupon yedekleme ===== */
+function firarBackupState(){
+  let last=null;
+  try{last=localStorage.getItem("firar_last_backup");}catch(e){}
+
+  if(!last){
+    return {text:"Henüz hiç yedek alınmadı.",never:true,old:true};
+  }
+
+  const time=Number(last);
+  const days=Math.floor((Date.now()-time)/86400000);
+  const when=new Date(time).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"});
+
+  return {
+    text:"Son yedek: "+when+(days>0?" ("+days+" gün önce).":" (bugün)."),
+    never:false,
+    old:days>=7
+  };
+}
+
+function updateBackupInfo(){
+  const state=firarBackupState();
+
+  if($("backupInfo")){
+    $("backupInfo").textContent=state.text+" Panelde "+coupons.length+" kupon var.";
+  }
+
+  const hint=$("backupHint");
+  if(!hint)return;
+  hint.innerHTML="";
+
+  if(state.old && coupons.length){
+    const text=document.createElement("span");
+    text.textContent=state.never
+      ? "Kuponlarının henüz hiç yedeği yok."
+      : "Son yedeğin 7 günden eski.";
+
+    const button=document.createElement("button");
+    button.type="button";
+    button.textContent="Şimdi yedekle";
+    button.onclick=firarDownloadBackup;
+
+    hint.append(text,button);
+  }
+}
+
+function firarDownloadBackup(){
+  const data={
+    app:"Firarv1",
+    version:1,
+    created:new Date().toISOString(),
+    coupons:coupons
+  };
+
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(blob);
+  link.download="firar_yedek_"+localDate()+".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+
+  try{localStorage.setItem("firar_last_backup",String(Date.now()));}catch(e){}
+  updateBackupInfo();
+}
+
+function firarCouponKey(c){
+  return JSON.stringify([
+    c.site,c.day,c.date,Number(c.amount),Number(c.odd),
+    (c.matches||[]).map(m=>[m.name,m.pick])
+  ]);
+}
+
+$("backupDownload").onclick=firarDownloadBackup;
+$("backupUploadButton").onclick=()=>$("backupFile").click();
+
+$("backupFile").onchange=async()=>{
+  const file=$("backupFile").files[0];
+  if(!file)return;
+
+  try{
+    const data=JSON.parse(await file.text());
+    const list=Array.isArray(data)?data:data.coupons;
+    if(!Array.isArray(list))throw new Error("format");
+
+    const have=new Set(coupons.map(firarCouponKey));
+    const fresh=list.filter(c=>
+      c && typeof c==="object" && !have.has(firarCouponKey(c))
+    );
+
+    if(!fresh.length){
+      alert("Bu yedekteki "+list.length+" kuponun hepsi zaten panelde var. Hiçbir şey değişmedi.");
+      return;
+    }
+
+    const ok=confirm(
+      "Yedekte "+list.length+" kupon var. Bunlardan "+fresh.length+
+      " tanesi panelde yok.\n\nBu "+fresh.length+
+      " kupon eklensin mi? Paneldeki mevcut kuponlar silinmez."
+    );
+    if(!ok)return;
+
+    coupons.push(...fresh);
+    localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+    render();
+    updateBackupInfo();
+    alert(fresh.length+" kupon eklendi.");
+  }catch(error){
+    alert("Bu dosya okunamadı. Firarv1 yedek dosyası seçtiğinizden emin olun.");
+  }finally{
+    $("backupFile").value="";
+  }
+};
+
+updateBackupInfo();
+
+/* ===== Toplam oran (eski oran üstü çizili olabilir) ===== */
+function pasteTotalOdd(lines){
+  for(let i=0;i<lines.length;i++){
+    const low=lines[i].replace(/İ/g,"i").toLowerCase();
+    if(!low.includes("toplam oran"))continue;
+
+    const found=[];
+    for(let j=i;j<=i+2 && j<lines.length;j++){
+      const text=j===i ? lines[j].replace(/toplam oran/i,"") : lines[j];
+      if(j>i && /\p{L}/u.test(text))break;
+      const nums=text.match(/\d+[.,]\d{2}/g) || text.match(/\d+(?:[.,]\d+)?/g) || [];
+      nums.forEach(x=>found.push(Number(x.replace(",","."))));
+    }
+    if(!found.length)continue;
+    if(found.length===1)return found[0];
+
+    /* Birden fazla oran varsa kazanç ÷ tutar'a en yakın olanı al */
+    const amount=pasteFindValue(lines,["tutar","yatır","miktar"]);
+    let win=null;
+    for(let k=0;k<lines.length;k++){
+      if(/kazanç/i.test(lines[k])){
+        win=pasteNumber(lines[k])??pasteNumber(lines[k+1]);
+        break;
+      }
+    }
+    if(amount && win){
+      const target=win/amount;
+      return found.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);
+    }
+    return found[found.length-1];
+  }
+  return null;
+}
+
+/* ===== Her maçın kendi seçimi (kombine kupon) ===== */
+function pasteBestPick(text){
+  const words=pasteTokens(text);
+  let best="";
+  let bestScore=0;
+
+  pasteAllPicks.forEach(pick=>{
+    const need=pasteTokens(pick);
+    const left=[...words];
+    const all=need.every(w=>{
+      const i=left.indexOf(w);
+      if(i===-1)return false;
+      left.splice(i,1);
+      return true;
+    });
+    if(!all)return;
+
+    let pos=0;
+    const inOrder=need.every(w=>{
+      const i=words.indexOf(w,pos);
+      if(i===-1)return false;
+      pos=i+1;
+      return true;
+    });
+
+    const score=need.length*2+(inOrder?1:0);
+    if(score>bestScore){
+      bestScore=score;
+      best=pick;
+    }
+  });
+
+  return best;
+}
+
+function pasteBlockPick(pick,market,home,away){
+  const mk=String(market||"").replace(/İ/g,"i").toLowerCase();
+  const pk=String(pick||"").replace(/İ/g,"i").toLowerCase().trim();
+  const half=
+    /ilk yar|1\. ?yar|first half/.test(mk) ? "iy" :
+    /ikinci yar|2\. ?yar|second half/.test(mk) ? "2y" : "";
+
+  const isHome=x=>x==="1"||pasteSameTeam(x,{name:home});
+  const isAway=x=>x==="2"||pasteSameTeam(x,{name:away});
+  const isDraw=x=>/beraber|^x$|draw/.test(x);
+
+  /* Çifte şans */
+  if(/çifte şans|double chance/.test(mk)){
+    if(/^(1x|x2|12)$/.test(pk))return "Çifte Şans "+pk.toUpperCase();
+    const parts=pk.split(/\s+veya\s+|\s+ya da\s+|\s*\/\s*|\s+or\s+/);
+    const h=parts.some(isHome), d=parts.some(isDraw), a=parts.some(isAway);
+    if(h&&d)return "Çifte Şans 1X";
+    if(d&&a)return "Çifte Şans X2";
+    if(h&&a)return "Çifte Şans 12";
+    return "";
+  }
+
+  /* Karşılıklı gol */
+  if(/karşılıklı|both teams|\bkg\b/.test(mk)){
+    if(/evet|var|yes/.test(pk))return "KG Var";
+    if(/hayır|yok|no/.test(pk))return "KG Yok";
+    return "";
+  }
+
+  /* Basketbol toplam sayı */
+  if(/sayı|points/.test(mk)){
+    const n=(pk+" "+mk).match(/(\d+)[.,]5/);
+    const dir=/üst|over/.test(pk)?"Üst":/alt|under/.test(pk)?"Alt":"";
+    if(n&&dir)return "Toplam Sayı "+n[1]+".5 "+dir;
+    return "";
+  }
+
+  /* Maç sonucu / ilk yarı sonucu */
+  if(/sonuç|sonucu|1x2|kazanan|match result|winner/.test(mk) && half!=="2y"){
+    const side=isHome(pk)?"1":isAway(pk)?"2":isDraw(pk)?"X":"";
+    if(side)return (half==="iy"?"İY ":"MS ")+side;
+    return "";
+  }
+
+  /* Ev sahibi / deplasman gol üst-alt */
+  if(/ev sahibi|deplasman/.test(mk)){
+    return pasteBestPick(mk+" "+pk);
+  }
+
+  /* Üst/Alt, ilk yarı, ikinci yarı, korner */
+  const text=
+    (half?half+" ":"")+
+    (/korner|köşe|corner/.test(mk)?"korner ":"")+
+    pk;
+  return pasteBestPick(text);
+}
+
+/* Maçı bul; takım adı birden fazla şekilde bölünebiliyorsa hepsini dene */
+async function pasteFindAny(m){
+  const list=[m,...(m.alts||[]).slice(1).map(a=>Object.assign({},m,a))];
+
+  for(const c of list){
+    const e=await pasteFindMatch(c);
+    if(e){
+      m.home=c.home;
+      m.away=c.away;
+      return e;
+    }
+  }
+
+  /* Başlamış maçlar: SofaScore'un canlı maç listesine bak */
+  for(const c of list){
+    const e=await pasteFindLive(c);
+    if(e){
+      m.home=c.home;
+      m.away=c.away;
+      return e;
+    }
+  }
+
+  for(const c of list){
+    const e=await pasteFindLoose(c);
+    if(e){
+      m.home=c.home;
+      m.away=c.away;
+      return e;
+    }
+  }
+
+  return null;
+}
+
+/* "Kornerler: Toplam: Alt (11.5)", "Takım 2: Toplam: Üst (1.5)" gibi satırlar */
+function pasteLinePick(line,home,away){
+  const low=String(line||"").replace(/İ/g,"i").toLowerCase();
+  const num=(low.match(/\((\d+)[.,]5\)/)||low.match(/(\d+)[.,]5/)||[])[1];
+  const dir=/üst|over/.test(low)?"Üst":/alt|under/.test(low)?"Alt":"";
+  const first=String(line||"").split(":")[0].trim();
+
+  if(num!=null && dir){
+    if(/korner|köşe|corner/.test(low))return "Korner "+num+".5 "+dir;
+    if(/sayı|points/.test(low))return "Toplam Sayı "+num+".5 "+dir;
+    if(/takım 1|ev sahibi|home/.test(low)||pasteSameTeam(first,{name:home}))return "Ev sahibi takım "+num+".5 "+dir;
+    if(/takım 2|deplasman|away/.test(low)||pasteSameTeam(first,{name:away}))return "Deplasman takım "+num+".5 "+dir;
+    if(/1\. ?yar|ilk yar|first half/.test(low))return "İY "+num+".5 "+dir;
+    if(/2\. ?yar|ikinci yar|second half/.test(low))return "2Y "+num+".5 "+dir;
+    return num+".5 "+dir;
+  }
+
+  const cut=String(line||"").lastIndexOf(":");
+  if(cut>0){
+    return pasteBlockPick(line.slice(cut+1).trim(),line.slice(0,cut),home,away);
+  }
+  return "";
+}
+
+/* SofaScore istatistiğinden korner sayısı (normal süre: 1. yarı + 2. yarı) */
+function firarCorners(data){
+  const list=(data && data.statistics)||[];
+
+  const read=period=>{
+    const block=list.find(s=>String(s.period||"").toUpperCase()===period);
+    if(!block)return null;
+    for(const group of block.groups||[]){
+      for(const item of group.statisticsItems||[]){
+        if(item.key==="cornerKicks" || /corner/i.test(item.name||"")){
+          const h=Number(item.homeValue ?? parseInt(item.home,10));
+          const a=Number(item.awayValue ?? parseInt(item.away,10));
+          if(Number.isFinite(h)&&Number.isFinite(a))return {home:h,away:a};
+        }
+      }
+    }
+    return null;
+  };
+
+  const first=read("1ST");
+  const second=read("2ND");
+  if(first && second){
+    return {home:first.home+second.home,away:first.away+second.away};
+  }
+  return read("ALL");
+}
+
+/* Seçim listesi (Yönet menüsü için) */
+function firarPickList(){
+  return [
+    "MS 1","MS X","MS 2",
+    "Çifte Şans 1X","Çifte Şans X2","Çifte Şans 12",
+    "1.5 Üst","1.5 Alt","2.5 Üst","2.5 Alt","3.5 Üst","3.5 Alt",
+    "KG Var","KG Yok",
+    "Ev sahibi takım 0.5 Üst","Ev sahibi takım 1.5 Üst",
+    "Deplasman takım 0.5 Üst","Deplasman takım 1.5 Üst",
+    "İY 1","İY X","İY 2",
+    "İY 0.5 Üst","İY 0.5 Alt","İY 1.5 Üst","İY 1.5 Alt","İY 2.5 Üst","İY 2.5 Alt",
+    "İY 1 / MS 1","İY 1 / MS X","İY 1 / MS 2",
+    "İY X / MS 1","İY X / MS X","İY X / MS 2",
+    "İY 2 / MS 1","İY 2 / MS X","İY 2 / MS 2",
+    "2Y 0.5 Üst","2Y 0.5 Alt","2Y 1.5 Üst","2Y 1.5 Alt","2Y 2.5 Üst","2Y 2.5 Alt",
+    "Korner 8.5 Üst","Korner 8.5 Alt","Korner 9.5 Üst","Korner 9.5 Alt",
+    "Korner 10.5 Üst","Korner 10.5 Alt","Korner 11.5 Üst","Korner 11.5 Alt"
+  ];
+}
+
+/* Şu an oynanan futbol ve basketbol maçları (1 dakika saklanır) */
+let pasteLiveCache=null;
+let pasteLiveTime=0;
+
+async function pasteLiveEvents(){
+  if(pasteLiveCache && Date.now()-pasteLiveTime<60000)return pasteLiveCache;
+
+  let events=[];
+  for(const sport of ["football","basketball"]){
+    try{
+      const response=await fetch(
+        "https://www.sofascore.com/api/v1/sport/"+sport+"/events/live"
+      );
+      const data=await response.json();
+      events=events.concat(data.events||[]);
+    }catch(error){}
+  }
+
+  pasteLiveCache=events;
+  pasteLiveTime=Date.now();
+  return events;
+}
+
+async function pasteFindLive(m){
+  const events=await pasteLiveEvents();
+  return events.find(e=>
+    pasteSameTeam(m.home,e.homeTeam) && pasteSameTeam(m.away,e.awayTeam)
+  ) || null;
+}
+
+/* Türkçe yazılan yabancı takım adları -> SofaScore'daki adları */
+function firarAlias(name){
+  const key=pasteWords(name).join(" ");
+  const names={
+    "kizilyildiz":"Crvena Zvezda",
+    "kizil yildiz":"Crvena Zvezda",
+    "bayern munih":"Bayern München",
+    "barselona":"Barcelona",
+    "kopenhag":"Copenhagen",
+    "sporting lizbon":"Sporting CP",
+    "benfika":"Benfica",
+    "olympiakos":"Olympiacos",
+    "kizilyildiz belgrad":"Crvena Zvezda",
+    "partizan belgrad":"Partizan",
+    "sahtar donetsk":"Shakhtar Donetsk",
+    "dinamo kiev":"Dynamo Kyiv",
+    "lokomotiv moskova":"Lokomotiv Moscow",
+    "spartak moskova":"Spartak Moscow",
+    "cska moskova":"CSKA Moscow",
+    "zenit st petersburg":"Zenit",
+    "maccabi tel aviv":"Maccabi Tel Aviv",
+    "atletico madrid":"Atlético Madrid",
+    "munih":"München"
+  };
+  return names[key]||"";
+}
+
+/* ===== Kupon filtresi ===== */
+function firarFilterState(){
+  const state={status:"all",site:""};
+  try{Object.assign(state,JSON.parse(localStorage.getItem("firar_filter")||"{}"));}catch(e){}
+  return state;
+}
+
+function firarSetFilter(change){
+  const state=Object.assign(firarFilterState(),change);
+  try{localStorage.setItem("firar_filter",JSON.stringify(state));}catch(e){}
+}
+
+function firarIsLive(coupon){
+  return (coupon.matches||[]).some(m=>m.live);
+}
+
+function firarFilterPass(coupon){
+  const f=firarFilterState();
+  if(f.site && coupon.site!==f.site)return false;
+  if(f.status==="all")return true;
+  if(f.status==="live")return firarIsLive(coupon);
+  return coupon.status===f.status;
+}
+
+function renderCouponFilter(list){
+  const box=$("couponFilter");
+  if(!box)return;
+  const f=firarFilterState();
+  const inSite=c=>!f.site || c.site===f.site;
+
+  const items=[
+    ["all","Tümü",()=>true],
+    ["live","Canlı",firarIsLive],
+    ["Bekliyor","Bekleyen",c=>c.status==="Bekliyor"],
+    ["Kazandı","Kazanan",c=>c.status==="Kazandı"],
+    ["Kaybetti","Kaybeden",c=>c.status==="Kaybetti"],
+    ["İptal","İptal",c=>c.status==="İptal"]
+  ];
+
+  box.innerHTML="";
+
+  items.forEach(([key,label,test])=>{
+    const count=list.filter(c=>inSite(c)&&test(c)).length;
+    if((key==="İptal"||key==="live") && !count && f.status!==key)return;
+
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="filter-chip"+(f.status===key?" active":"");
+    button.textContent=label;
+    const number=document.createElement("b");
+    number.textContent=count;
+    button.appendChild(number);
+    button.onclick=()=>{
+      firarSetFilter({status:key});
+      render();
+    };
+    box.appendChild(button);
+  });
+
+  const sites=[...new Set(list.map(c=>c.site).filter(Boolean))].sort();
+  if(f.site && !sites.includes(f.site))sites.push(f.site);
+
+  if(sites.length>1 || f.site){
+    const select=document.createElement("select");
+    select.className="filter-site";
+    select.add(new Option("Tüm siteler",""));
+    sites.forEach(site=>select.add(new Option(site,site)));
+    select.value=f.site;
+    select.onchange=()=>{
+      firarSetFilter({site:select.value});
+      render();
+    };
+    box.appendChild(select);
+  }
+
+  const saved=$("saved");
+  if(list.length && saved && !list.some(firarFilterPass)){
+    const note=document.createElement("p");
+    note.textContent="Bu filtreye uyan kupon yok.";
+    saved.appendChild(note);
+  }
+}
+
+/* ===================== Bildirimler ===================== */
+var firarSeen={match:{},coupon:{}};
+var firarSeenReady=false;
+var firarAudio=null;
+
+function firarNotifySettings(){
+  const state={sound:true,system:false};
+  try{Object.assign(state,JSON.parse(localStorage.getItem("firar_notify")||"{}"));}catch(e){}
+  return state;
+}
+
+function firarSaveNotify(change){
+  const state=Object.assign(firarNotifySettings(),change);
+  try{localStorage.setItem("firar_notify",JSON.stringify(state));}catch(e){}
+}
+
+function firarScoreText(m){
+  return m.liveScore ||
+    (m.homeScore!=null && m.awayScore!=null ? m.homeScore+"-"+m.awayScore : "");
+}
+
+function firarScorePair(text){
+  const x=String(text||"").match(/^(\d+)-(\d+)$/);
+  return x ? [Number(x[1]),Number(x[2])] : null;
+}
+
+/* Son kontrolden bu yana ne değişti? (gol, maç sonucu, kupon sonucu) */
+function firarCollectChanges(){
+  const events=[];
+  const goalDone={};
+  const resultDone={};
+
+  coupons.forEach(c=>{
+    const couponKey=firarCouponKey(c);
+
+    (c.matches||[]).forEach(m=>{
+      const key=couponKey+"|"+(m.sofaId||m.name);
+      const id=m.sofaId||m.name;
+      const score=firarScoreText(m);
+      const result=m.result||"Bekliyor";
+      const prev=firarSeen.match[key];
+
+      if(prev && firarSeenReady){
+        const before=firarScorePair(prev.score);
+        const now=firarScorePair(score);
+        /* Gol bildirimi sadece futbolda (basketbolda her sayı değişir) */
+        const isFootball=m.sport!=="basketball" && now && now[0]+now[1]<25;
+        if(isFootball && m.live && before && now[0]+now[1]>before[0]+before[1] && !goalDone[id]){
+          goalDone[id]=true;
+          events.push({type:"goal",match:m,score:score});
+        }
+        if(prev.result==="Bekliyor" && (result==="Kazandı"||result==="Kaybetti") && !resultDone[id]){
+          resultDone[id]=true;
+          events.push({type:result==="Kazandı"?"hit":"miss",match:m});
+        }
+      }
+
+      firarSeen.match[key]={score:score,result:result};
+    });
+
+    const prevStatus=firarSeen.coupon[couponKey];
+    if(prevStatus && firarSeenReady && prevStatus==="Bekliyor" &&
+       (c.status==="Kazandı"||c.status==="Kaybetti")){
+      events.push({type:c.status==="Kazandı"?"cwin":"close",coupon:c});
+    }
+    firarSeen.coupon[couponKey]=c.status;
+  });
+
+  return events;
+}
+
+/* Sonuç kontrolünden sonra çağrılır: değişiklikleri bildir */
+function firarNotifyChanges(){
+  const events=firarCollectChanges();
+  if(!firarSeenReady){
+    firarSeenReady=true; /* ilk kontrol sadece başlangıç noktasıdır */
+    return;
+  }
+  events.slice(0,6).forEach(firarShowEvent);
+}
+
+/* Elle yapılan değişiklikler (Yönet menüsü) bildirim üretmesin */
+function firarNotifySnapshot(){
+  if(firarSeenReady)firarCollectChanges();
+}
+
+function firarEventText(ev){
+  if(ev.test){
+    return {icon:"⚽",title:"GOL! (deneme)",body:"Takım A 1-0 Takım B · 23. dakika",tone:"goal"};
+  }
+  if(ev.type==="goal"){
+    const m=ev.match;
+    return {
+      icon:"⚽",tone:"goal",title:"GOL!",
+      body:(m.name||"Maç")+"  "+ev.score+(m.liveText?" · "+m.liveText:"")+"\nSeçimin: "+(m.pick||"-")
+    };
+  }
+  if(ev.type==="hit"){
+    return {icon:"✅",tone:"hit",title:"Maç tuttu",body:(ev.match.name||"Maç")+"\n"+(ev.match.pick||"")};
+  }
+  if(ev.type==="miss"){
+    return {icon:"❌",tone:"miss",title:"Maç yattı",body:(ev.match.name||"Maç")+"\n"+(ev.match.pick||"")};
+  }
+  const c=ev.coupon;
+  const amount=Number(c.amount)||0;
+  const odd=Number(c.odd)||0;
+  if(ev.type==="cwin"){
+    return {icon:"🎉",tone:"cwin",title:"Kupon kazandı!",body:(c.site||"")+" · "+(amount*odd).toFixed(2)+" TL"};
+  }
+  return {icon:"💔",tone:"close",title:"Kupon yattı",body:(c.site||"")+" · "+amount.toFixed(2)+" TL"};
+}
+
+function firarShowEvent(ev){
+  const t=firarEventText(ev);
+  firarToast(t);
+  firarBeep(t.tone);
+
+  const s=firarNotifySettings();
+  if(s.system && "Notification" in window && Notification.permission==="granted"){
+    try{new Notification(t.icon+" "+t.title,{body:t.body});}catch(e){}
+  }
+}
+
+function firarToast(t){
+  let stack=$("toastStack");
+  if(!stack){
+    stack=document.createElement("div");
+    stack.id="toastStack";
+    stack.className="toast-stack";
+    document.body.appendChild(stack);
+  }
+
+  const card=document.createElement("div");
+  card.className="toast toast-"+t.tone;
+  const icon=document.createElement("span");
+  icon.className="toast-icon";
+  icon.textContent=t.icon;
+  const text=document.createElement("div");
+  const title=document.createElement("b");
+  title.textContent=t.title;
+  const body=document.createElement("small");
+  body.textContent=t.body;
+  text.append(title,body);
+  card.append(icon,text);
+  card.onclick=()=>card.remove();
+
+  stack.appendChild(card);
+  while(stack.children.length>4)stack.firstChild.remove();
+  setTimeout(()=>card.remove(),t.tone==="goal"?9000:14000);
+}
+
+function firarBeep(tone){
+  if(!firarNotifySettings().sound)return;
+  try{
+    firarAudio=firarAudio||new (window.AudioContext||window.webkitAudioContext)();
+    if(firarAudio.state==="suspended")firarAudio.resume();
+    const notes={
+      goal:[880,1175],hit:[660,880],miss:[330,262],
+      cwin:[523,659,784,1047],close:[294,220]
+    }[tone]||[880];
+    const start=firarAudio.currentTime+0.02;
+    notes.forEach((freq,i)=>{
+      const osc=firarAudio.createOscillator();
+      const gain=firarAudio.createGain();
+      const at=start+i*0.14;
+      osc.type="sine";
+      osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0.0001,at);
+      gain.gain.exponentialRampToValueAtTime(0.16,at+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,at+0.24);
+      osc.connect(gain);
+      gain.connect(firarAudio.destination);
+      osc.start(at);
+      osc.stop(at+0.26);
+    });
+  }catch(e){}
+}
+
+/* Tarayıcı sesi ancak sayfaya bir kez tıklandıktan sonra açar */
+document.addEventListener("click",()=>{
+  try{
+    if(!firarAudio)firarAudio=new (window.AudioContext||window.webkitAudioContext)();
+    if(firarAudio.state==="suspended")firarAudio.resume();
+  }catch(e){}
+},{passive:true});
+
+function renderNotifyBar(){
+  const bar=$("notifyBar");
+  if(!bar)return;
+  const s=firarNotifySettings();
+  bar.innerHTML="";
+
+  const toggle=(label,checked,onChange)=>{
+    const wrap=document.createElement("label");
+    const box=document.createElement("input");
+    box.type="checkbox";
+    box.checked=checked;
+    box.onchange=()=>onChange(box.checked);
+    wrap.append(box," "+label);
+    return wrap;
+  };
+
+  const title=document.createElement("span");
+  title.textContent="🔔 Bildirimler:";
+
+  const test=document.createElement("button");
+  test.type="button";
+  test.textContent="Dene";
+  test.onclick=()=>firarShowEvent({test:true});
+
+  bar.append(
+    title,
+    toggle("Ses",s.sound,on=>{
+      firarSaveNotify({sound:on});
+      if(on)firarBeep("goal");
+    }),
+    toggle("Masaüstü bildirimi",s.system,async on=>{
+      if(on && "Notification" in window && Notification.permission!=="granted"){
+        let answer="denied";
+        try{answer=await Notification.requestPermission();}catch(e){}
+        if(answer!=="granted"){
+          alert("Tarayıcı masaüstü bildirimine izin vermedi. Ekrandaki bildirimler ve ses yine çalışır.");
+          on=false;
+        }
+      }
+      if(on && !("Notification" in window))on=false;
+      firarSaveNotify({system:on});
+      renderNotifyBar();
+    }),
+    test
+  );
+}
+
+renderNotifyBar();
+
+/* ===================== Analiz ===================== */
+const FIRAR_PROFIT="#4d9be0";
+const FIRAR_LOSS="#d8724f";
+
+function firarPickGroup(pick){
+  const p=String(pick||"").replace(/İ/g,"i").toLowerCase().trim();
+  if(/^korner/.test(p))return "Korner";
+  if(/^toplam sayı/.test(p))return "Basket toplam sayı";
+  if(/^iy [12x] \/ ms/.test(p))return "İY / MS";
+  if(/^2y /.test(p))return "İkinci yarı gol";
+  if(/^iy \d+\.5/.test(p))return "İlk yarı gol";
+  if(/^iy [12x]$/.test(p))return "İlk yarı sonucu";
+  if(/^ms [12x]$/.test(p))return "Maç sonucu";
+  if(/^çifte şans/.test(p))return "Çifte şans";
+  if(/^kg /.test(p))return "Karşılıklı gol";
+  if(/takım/.test(p))return "Takım gol";
+  if(/^\d+\.5 (üst|alt)$/.test(p))return "Toplam gol alt/üst";
+  return "Diğer";
+}
+
+function firarAnalysisPeriod(){
+  let value="month";
+  try{value=localStorage.getItem("firar_analysis_period")||"month";}catch(e){}
+  return value;
+}
+
+function firarInPeriod(coupon,period){
+  const day=getCouponDay(coupon);
+  if(!day)return period==="all";
+  if(period==="all")return true;
+  const today=localDate();
+  if(period==="month")return day.slice(0,7)===today.slice(0,7);
+  const days=period==="7"?7:30;
+  const from=new Date(today+"T12:00:00");
+  from.setDate(from.getDate()-(days-1));
+  const fromText=
+    from.getFullYear()+"-"+String(from.getMonth()+1).padStart(2,"0")+"-"+String(from.getDate()).padStart(2,"0");
+  return day>=fromText && day<=today;
+}
+
+function firarMoney(value,sign){
+  const n=Number(value)||0;
+  const text=Math.abs(n).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" TL";
+  if(!sign)return (n<0?"-":"")+text;
+  return (n>0?"+":n<0?"−":"")+text;
+}
+
+function firarEl(tag,cls,text){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!=null)el.textContent=text;
+  return el;
+}
+
+function renderAnalysis(){
+  const box=$("analysisBox");
+  const area=$("analysis");
+  if(!box||!area||!box.open)return;
+
+  const period=firarAnalysisPeriod();
+  const list=coupons.filter(c=>firarInPeriod(c,period));
+  const settled=list.filter(c=>c.status==="Kazandı"||c.status==="Kaybetti");
+  const won=settled.filter(c=>c.status==="Kazandı");
+  const stats=calculateStats(list);
+  const settledStake=settled.reduce((t,c)=>t+(Number(c.amount)||0),0);
+  const roi=settledStake ? stats.net/settledStake*100 : 0;
+  const oneMiss=settled.filter(c=>
+    c.status==="Kaybetti" && (c.matches||[]).filter(m=>m.result==="Kaybetti").length===1
+  ).length;
+
+  area.innerHTML="";
+
+  /* Dönem seçimi */
+  const bar=firarEl("div","an-periods");
+  [["7","Son 7 gün"],["30","Son 30 gün"],["month","Bu ay"],["all","Tümü"]].forEach(([key,label])=>{
+    const b=firarEl("button","filter-chip"+(period===key?" active":""),label);
+    b.type="button";
+    b.onclick=()=>{
+      try{localStorage.setItem("firar_analysis_period",key);}catch(e){}
+      renderAnalysis();
+    };
+    bar.appendChild(b);
+  });
+  area.appendChild(bar);
+
+  if(!settled.length){
+    area.appendChild(firarEl("p","an-empty","Bu dönemde henüz sonuçlanmış kupon yok."));
+    return;
+  }
+
+  /* Özet rakamlar */
+  const kpis=firarEl("div","an-kpis");
+  const kpi=(label,value,cls)=>{
+    const card=firarEl("div","stat-card");
+    card.append(firarEl("span","stat-label",label),firarEl("span","stat-value "+(cls||""),value));
+    kpis.appendChild(card);
+  };
+  kpi("Sonuçlanan kupon",String(settled.length));
+  kpi("Kazanma oranı","%"+Math.round(won.length/settled.length*100)+"  ("+won.length+"/"+settled.length+")");
+  kpi("Net kâr/zarar",firarMoney(stats.net,true),stats.net>=0?"profit-positive":"profit-negative");
+  kpi("Getiri (ROI)",(roi>=0?"+":"−")+"%"+Math.abs(roi).toFixed(1),roi>=0?"profit-positive":"profit-negative");
+  kpi("Tek maçla kaçan",String(oneMiss)+" kupon");
+  area.appendChild(kpis);
+
+  /* Bahis türüne göre */
+  const groups={};
+  list.forEach(c=>(c.matches||[]).forEach(m=>{
+    if(m.result!=="Kazandı"&&m.result!=="Kaybetti")return;
+    const g=firarPickGroup(m.pick);
+    groups[g]=groups[g]||{total:0,hit:0,killed:0};
+    groups[g].total++;
+    if(m.result==="Kazandı")groups[g].hit++;
+    if(m.result==="Kaybetti" && c.status==="Kaybetti")groups[g].killed++;
+  }));
+
+  area.appendChild(firarEl("h3","section-title","Bahis türüne göre isabet"));
+  area.appendChild(firarEl("p","an-note","Sonuçlanan maçlar. \"Kuponu yatırdı\": kaybeden kuponlarda yatan maç sayısı."));
+  const typeWrap=firarEl("div","report-table");
+  const typeTable=firarEl("table");
+  typeTable.innerHTML="<thead><tr><th>Bahis türü</th><th>Maç</th><th>Tuttu</th><th>İsabet</th><th>Kuponu yatırdı</th></tr></thead>";
+  const typeBody=firarEl("tbody");
+  Object.entries(groups).sort((a,b)=>b[1].total-a[1].total).forEach(([name,g])=>{
+    const rate=Math.round(g.hit/g.total*100);
+    const tr=firarEl("tr");
+    tr.append(firarEl("td","",name),firarEl("td","",String(g.total)),firarEl("td","",String(g.hit)));
+    const cell=firarEl("td");
+    const meter=firarEl("div","an-meter");
+    const track=firarEl("div","an-track");
+    const fill=firarEl("i");
+    fill.style.width=rate+"%";
+    track.appendChild(fill);
+    meter.append(track,firarEl("span","","%"+rate));
+    cell.appendChild(meter);
+    tr.append(cell,firarEl("td","",String(g.killed)));
+    typeBody.appendChild(tr);
+  });
+  typeTable.appendChild(typeBody);
+  typeWrap.appendChild(typeTable);
+  area.appendChild(typeWrap);
+
+  /* Siteye göre */
+  const sites={};
+  list.forEach(c=>{
+    const site=c.site||"Bilinmeyen";
+    (sites[site]=sites[site]||[]).push(c);
+  });
+  area.appendChild(firarEl("h3","section-title","Siteye göre kâr/zarar"));
+  const siteWrap=firarEl("div","report-table");
+  const siteTable=firarEl("table");
+  siteTable.innerHTML="<thead><tr><th>Site</th><th>Kupon</th><th>Kazanan</th><th>Yatırım</th><th>Net</th><th>Getiri</th></tr></thead>";
+  const siteBody=firarEl("tbody");
+  Object.entries(sites).map(([site,items])=>{
+    const st=calculateStats(items);
+    const done=items.filter(c=>c.status==="Kazandı"||c.status==="Kaybetti");
+    const stake=done.reduce((t,c)=>t+(Number(c.amount)||0),0);
+    return {site,st,done,stake};
+  }).sort((a,b)=>b.st.net-a.st.net).forEach(({site,st,done,stake})=>{
+    const tr=firarEl("tr");
+    const name=firarEl("td","site-report-name "+siteClass(site),site);
+    const r=stake?st.net/stake*100:0;
+    tr.append(
+      name,
+      firarEl("td","",String(st.count)),
+      firarEl("td","",st.won+"/"+done.length),
+      firarEl("td","",firarMoney(st.investment)),
+      firarEl("td",st.net>=0?"profit-positive":"profit-negative",firarMoney(st.net,true)),
+      firarEl("td",r>=0?"profit-positive":"profit-negative",(r>=0?"+":"−")+"%"+Math.abs(r).toFixed(1))
+    );
+    siteBody.appendChild(tr);
+  });
+  siteTable.appendChild(siteBody);
+  siteWrap.appendChild(siteTable);
+  area.appendChild(siteWrap);
+
+  /* Aylık kâr grafiği (son 6 ay, bütün kuponlar) */
+  area.appendChild(firarEl("h3","section-title","Aylık net kâr/zarar (son 6 ay)"));
+  area.appendChild(firarMonthChart());
+}
+
+function firarMonthChart(){
+  const names=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+  const longNames=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const today=new Date(localDate()+"T12:00:00");
+  const months=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(today.getFullYear(),today.getMonth()-i,1);
+    const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    const items=coupons.filter(c=>getCouponDay(c).startsWith(key));
+    const st=calculateStats(items);
+    months.push({
+      key,label:names[d.getMonth()],long:longNames[d.getMonth()]+" "+d.getFullYear(),
+      net:st.net,count:items.length,stake:st.investment
+    });
+  }
+
+  const wrap=firarEl("div","an-chart");
+  const W=600,H=230,top=26,plot=150,band=W/months.length,bw=24;
+  const posMax=Math.max(0,...months.map(m=>m.net));
+  const negMax=Math.max(0,...months.map(m=>-m.net));
+  const total=posMax+negMax||1;
+  const base=top+plot*posMax/total;
+  const scale=plot/total;
+
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Aylık net kâr ve zarar">';
+  svg+='<line x1="0" x2="'+W+'" y1="'+base+'" y2="'+base+'" class="an-base"/>';
+  months.forEach((m,i)=>{
+    const x=i*band+(band-bw)/2;
+    const h=Math.abs(m.net)*scale;
+    const r=Math.min(4,h);
+    let path="";
+    if(h>0.5){
+      if(m.net>0){
+        const y=base-h;
+        path="M"+x+" "+base+" V"+(y+r)+" Q"+x+" "+y+" "+(x+r)+" "+y+" H"+(x+bw-r)+" Q"+(x+bw)+" "+y+" "+(x+bw)+" "+(y+r)+" V"+base+" Z";
+      }else{
+        const y=base+h;
+        path="M"+x+" "+base+" V"+(y-r)+" Q"+x+" "+y+" "+(x+r)+" "+y+" H"+(x+bw-r)+" Q"+(x+bw)+" "+y+" "+(x+bw)+" "+(y-r)+" V"+base+" Z";
+      }
+      svg+='<path d="'+path+'" fill="'+(m.net>0?FIRAR_PROFIT:FIRAR_LOSS)+'"/>';
+    }
+    const valueY=m.net>=0 ? base-h-8 : base+h+16;
+    if(m.count){
+      svg+='<text x="'+(x+bw/2)+'" y="'+valueY+'" class="an-val" text-anchor="middle">'+
+        (m.net>0?"+":m.net<0?"−":"")+Math.round(Math.abs(m.net)).toLocaleString("tr-TR")+'</text>';
+    }
+    svg+='<text x="'+(x+bw/2)+'" y="'+(H-6)+'" class="an-month" text-anchor="middle">'+m.label+'</text>';
+    svg+='<rect x="'+i*band+'" y="0" width="'+band+'" height="'+H+'" fill="transparent" data-i="'+i+'" class="an-hit"/>';
+  });
+  svg+="</svg>";
+  wrap.innerHTML=svg;
+
+  const tip=firarEl("div","an-tip");
+  tip.hidden=true;
+  wrap.appendChild(tip);
+  wrap.querySelectorAll(".an-hit").forEach(rect=>{
+    const m=months[Number(rect.dataset.i)];
+    const show=()=>{
+      tip.hidden=false;
+      tip.textContent="";
+      tip.append(
+        firarEl("b","",m.long),
+        firarEl("span","","Net: "+firarMoney(m.net,true)),
+        firarEl("span","","Yatırım: "+firarMoney(m.stake)),
+        firarEl("span","",m.count+" kupon")
+      );
+      const box=wrap.getBoundingClientRect();
+      const rb=rect.getBoundingClientRect();
+      tip.style.left=Math.min(box.width-170,Math.max(0,rb.left-box.left+rb.width/2-80))+"px";
+    };
+    rect.addEventListener("mouseenter",show);
+    rect.addEventListener("click",show);
+    rect.addEventListener("mouseleave",()=>{tip.hidden=true;});
+  });
+
+  const legend=firarEl("div","an-legend");
+  legend.innerHTML=
+    '<span><i style="background:'+FIRAR_PROFIT+'"></i>Kâr</span>'+
+    '<span><i style="background:'+FIRAR_LOSS+'"></i>Zarar</span>';
+  wrap.appendChild(legend);
+
+  /* Grafiğin tablo hâli */
+  const tableWrap=firarEl("div","report-table an-month-table");
+  const table=firarEl("table");
+  table.innerHTML="<thead><tr><th>Ay</th><th>Kupon</th><th>Yatırım</th><th>Net</th></tr></thead>";
+  const body=firarEl("tbody");
+  months.slice().reverse().forEach(m=>{
+    const tr=firarEl("tr");
+    tr.append(
+      firarEl("td","",m.long),
+      firarEl("td","",String(m.count)),
+      firarEl("td","",firarMoney(m.stake)),
+      firarEl("td",m.net>0?"profit-positive":m.net<0?"profit-negative":"",firarMoney(m.net,true))
+    );
+    body.appendChild(tr);
+  });
+  table.appendChild(body);
+  tableWrap.appendChild(table);
+  wrap.appendChild(tableWrap);
+
+  return wrap;
+}
+
+(function(){
+  const box=$("analysisBox");
+  if(!box)return;
+  try{if(localStorage.getItem("firar_analysis_open")==="1")box.open=true;}catch(e){}
+  box.addEventListener("toggle",()=>{
+    try{localStorage.setItem("firar_analysis_open",box.open?"1":"0");}catch(e){}
+    renderAnalysis();
+  });
+  renderAnalysis();
+})();
+
+
+/* ===================== Bulut (paylaşım) ===================== */
+/* Dosyadan açılınca: sahip paneli (motor). Siteden açılınca: izleme modu. */
+
+function firarCloudReady(){
+  return !!(FIRAR_CLOUD.apiKey && FIRAR_CLOUD.dbUrl);
+}
+
+function firarDbUrl(path){
+  return FIRAR_CLOUD.dbUrl.replace(/\/+$/,"")+"/"+path+".json";
+}
+
+/* ---------- Sahip girişi ---------- */
+function firarCloudAuth(){
+  try{return JSON.parse(localStorage.getItem("firar_cloud_auth")||"null");}catch(e){return null;}
+}
+
+function firarSaveCloudAuth(auth){
+  try{
+    if(auth)localStorage.setItem("firar_cloud_auth",JSON.stringify(auth));
+    else localStorage.removeItem("firar_cloud_auth");
+  }catch(e){}
+}
+
+async function firarCloudLogin(email,password){
+  const response=await fetch(
+    "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+
+    encodeURIComponent(FIRAR_CLOUD.apiKey),
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email,password,returnSecureToken:true})
+    }
+  );
+  const data=await response.json();
+  if(!response.ok){
+    const code=data && data.error && data.error.message || "HATA";
+    throw new Error(
+      /INVALID|PASSWORD|EMAIL_NOT_FOUND|LOGIN_CREDENTIALS/.test(code)
+        ? "E-posta ya da şifre hatalı."
+        : "Giriş yapılamadı ("+code+")."
+    );
+  }
+  const auth={
+    email:data.email,
+    uid:data.localId,
+    idToken:data.idToken,
+    refreshToken:data.refreshToken,
+    expiresAt:Date.now()+(Number(data.expiresIn)||3600)*1000
+  };
+  firarSaveCloudAuth(auth);
+  return auth;
+}
+
+async function firarCloudToken(){
+  const auth=firarCloudAuth();
+  if(!auth)return null;
+  if(auth.idToken && Date.now()<auth.expiresAt-120000)return auth.idToken;
+
+  const response=await fetch(
+    "https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(FIRAR_CLOUD.apiKey),
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(auth.refreshToken)
+    }
+  );
+  const data=await response.json();
+  if(!response.ok){
+    firarCloudState.error="Oturum süresi doldu, tekrar giriş yap.";
+    firarSaveCloudAuth(null);
+    renderCloudBox();
+    return null;
+  }
+  auth.idToken=data.id_token;
+  auth.refreshToken=data.refresh_token;
+  auth.expiresAt=Date.now()+(Number(data.expires_in)||3600)*1000;
+  firarSaveCloudAuth(auth);
+  return auth.idToken;
+}
+
+/* ---------- Kuponları veritabanına gönderme ---------- */
+var firarCloudState={sent:null,lastSync:0,lastBeat:0,error:"",busy:false,timer:null};
+
+function firarCouponId(){
+  return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+function firarEnsureCouponIds(){
+  let changed=false;
+  coupons.forEach(c=>{
+    if(!c.uid){
+      c.uid=firarCouponId();
+      changed=true;
+    }
+  });
+  if(changed){
+    try{localStorage.setItem("firar_coupons",JSON.stringify(coupons));}catch(e){}
+  }
+}
+
+/* Paylaşılan kopya: kişisel not ve ekran ayarları gönderilmez */
+function firarCloudClean(value){
+  if(Array.isArray(value))return value.map(firarCloudClean);
+  if(value && typeof value==="object"){
+    const out={};
+    Object.entries(value).forEach(([k,v])=>{
+      if(/[.#$\/\[\]]/.test(k) || v===undefined || typeof v==="function")return;
+      out[k]=firarCloudClean(v);
+    });
+    return out;
+  }
+  return value;
+}
+
+function firarSharedCoupon(c){
+  const copy=firarCloudClean(JSON.parse(JSON.stringify(c)));
+  delete copy.note;
+  delete copy.matchesOpen;
+  delete copy.uid;
+  return copy;
+}
+
+function firarScheduleSync(){
+  if(typeof firarCloudState==="undefined" || !firarCloudState)return;
+  if(FIRAR_VIEWER || !firarCloudReady() || !firarCloudAuth())return;
+  clearTimeout(firarCloudState.timer);
+  firarCloudState.timer=setTimeout(firarCloudSync,1500);
+}
+
+async function firarCloudSync(){
+  if(FIRAR_VIEWER || !firarCloudReady() || firarCloudState.busy)return;
+  const token=await firarCloudToken();
+  if(!token)return;
+
+  firarCloudState.busy=true;
+  try{
+    firarEnsureCouponIds();
+    const now={};
+    coupons.forEach(c=>{now[c.uid]=JSON.stringify(firarSharedCoupon(c));});
+
+    if(!firarCloudState.sent){
+      /* Sayfa açıldıktan sonraki ilk gönderim: listenin tamamı */
+      const all={};
+      Object.entries(now).forEach(([k,v])=>{all[k]=JSON.parse(v);});
+      const r=await fetch(firarDbUrl("panel/coupons")+"?auth="+token,{method:"PUT",body:JSON.stringify(all)});
+      if(!r.ok)throw new Error("Gönderilemedi ("+r.status+")");
+      firarCloudState.sent=now;
+    }else{
+      /* Sonrakiler: sadece değişen kuponlar */
+      const patch={};
+      Object.entries(now).forEach(([k,v])=>{
+        if(firarCloudState.sent[k]!==v)patch[k]=JSON.parse(v);
+      });
+      Object.keys(firarCloudState.sent).forEach(k=>{
+        if(!(k in now))patch[k]=null;
+      });
+      if(Object.keys(patch).length){
+        const r=await fetch(firarDbUrl("panel/coupons")+"?auth="+token,{method:"PATCH",body:JSON.stringify(patch)});
+        if(!r.ok)throw new Error("Gönderilemedi ("+r.status+")");
+      }
+      firarCloudState.sent=now;
+    }
+
+    /* Kalp atışı: izleyenler panelin açık olduğunu görsün (dakikada bir) */
+    if(Date.now()-firarCloudState.lastBeat>55000){
+      await fetch(firarDbUrl("panel/meta")+"?auth="+token,{
+        method:"PUT",
+        body:JSON.stringify({updatedAt:Date.now()})
+      });
+      firarCloudState.lastBeat=Date.now();
+    }
+
+    firarCloudState.lastSync=Date.now();
+    firarCloudState.error="";
+  }catch(error){
+    firarCloudState.error=String(error.message||error);
+  }finally{
+    firarCloudState.busy=false;
+    renderCloudBox();
+  }
+}
+
+/* Panel açıkken dakikada bir kalp atışı (maç olmasa da) */
+setInterval(()=>{
+  if(!FIRAR_VIEWER)firarScheduleSync();
+},60000);
+
+function renderCloudBox(){
+  const box=$("cloudPanel");
+  if(!box)return;
+  box.innerHTML="";
+
+  if(!firarCloudReady()){
+    box.appendChild(firarEl("p","backup-info","Paylaşım henüz kurulmadı (Firebase bilgileri eklenmedi)."));
+    return;
+  }
+
+  const auth=firarCloudAuth();
+
+  if(!auth){
+    box.appendChild(firarEl("p","backup-info","Kuponlarını arkadaşlarınla paylaşmak için Firebase'de oluşturduğun kullanıcıyla giriş yap."));
+    const form=firarEl("form","cloud-form");
+    const email=firarEl("input");
+    email.type="email";
+    email.placeholder="E-posta";
+    email.autocomplete="username";
+    email.value=firarCloudState.lastEmail||"";
+    const pass=firarEl("input");
+    pass.type="password";
+    pass.placeholder="Şifre";
+    pass.autocomplete="current-password";
+    const go=firarEl("button","","Giriş yap");
+    go.type="submit";
+    form.append(email,pass,go);
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      go.disabled=true;
+      go.textContent="Giriş yapılıyor…";
+      firarCloudState.lastEmail=email.value.trim();
+      try{
+        await firarCloudLogin(email.value.trim(),pass.value);
+        pass.value="";
+        firarCloudState.sent=null;
+        firarCloudState.error="";
+        await firarCloudSync();
+      }catch(error){
+        firarCloudState.error=String(error.message||error);
+        renderCloudBox();
+      }
+    };
+    box.appendChild(form);
+    if(firarCloudState.error)box.appendChild(firarEl("p","cloud-error",firarCloudState.error));
+    return;
+  }
+
+  const when=firarCloudState.lastSync
+    ? new Date(firarCloudState.lastSync).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})
+    : "henüz yok";
+  box.appendChild(firarEl("p","backup-info","Bağlı: "+auth.email+" · Son gönderim: "+when+" · "+coupons.length+" kupon paylaşılıyor"));
+
+  if(FIRAR_CLOUD.siteUrl){
+    const link=firarEl("p","cloud-link");
+    link.append("Arkadaşlarına göndereceğin link: ");
+    const a=firarEl("a","",FIRAR_CLOUD.siteUrl);
+    a.href=FIRAR_CLOUD.siteUrl;
+    a.target="_blank";
+    link.appendChild(a);
+    box.appendChild(link);
+  }
+
+  if(firarCloudState.error)box.appendChild(firarEl("p","cloud-error",firarCloudState.error));
+
+  const row=firarEl("div","cloud-actions");
+  const now=firarEl("button","","Şimdi gönder");
+  now.type="button";
+  now.onclick=()=>{firarCloudState.sent=null;firarCloudSync();};
+  const out=firarEl("button","cloud-out","Çıkış yap");
+  out.type="button";
+  out.onclick=()=>{
+    if(!confirm("Paylaşımdan çıkış yapılsın mı? Arkadaşların son gönderilen hâli görmeye devam eder."))return;
+    firarSaveCloudAuth(null);
+    firarCloudState.sent=null;
+    renderCloudBox();
+  };
+  row.append(now,out);
+  box.appendChild(row);
+}
+
+/* ---------- İzleme modu: veritabanından canlı okuma ---------- */
+var firarViewerData={coupons:{},meta:null};
+
+function firarViewerApply(){
+  coupons=Object.entries(firarViewerData.coupons||{})
+    .filter(([,c])=>c && typeof c==="object")
+    .map(([uid,c])=>Object.assign({uid},c,{matches:Array.isArray(c.matches)?c.matches.filter(Boolean):Object.values(c.matches||{})}));
+  firarNotifyChanges();
+  render();
+  renderViewerBar();
+}
+
+function firarViewerSet(path,data,merge){
+  const parts=String(path||"/").split("/").filter(Boolean);
+  if(!parts.length){
+    if(merge){
+      Object.assign(firarViewerData,data||{});
+    }else{
+      firarViewerData={coupons:(data&&data.coupons)||{},meta:(data&&data.meta)||null};
+    }
+    return;
+  }
+  let node=firarViewerData;
+  for(let i=0;i<parts.length-1;i++){
+    if(!node[parts[i]]||typeof node[parts[i]]!=="object")node[parts[i]]={};
+    node=node[parts[i]];
+  }
+  const last=parts[parts.length-1];
+  if(merge){
+    if(!node[last]||typeof node[last]!=="object")node[last]={};
+    Object.entries(data||{}).forEach(([k,v])=>{
+      if(v===null)delete node[last][k];
+      else node[last][k]=v;
+    });
+  }else if(data===null){
+    delete node[last];
+  }else{
+    node[last]=data;
+  }
+}
+
+function renderViewerBar(){
+  let bar=$("viewerBar");
+  if(!bar){
+    bar=firarEl("div","viewer-bar");
+    bar.id="viewerBar";
+    const h1=document.querySelector("h1");
+    h1.insertAdjacentElement("afterend",bar);
+  }
+  const meta=firarViewerData.meta;
+  const age=meta&&meta.updatedAt ? Math.floor((Date.now()-meta.updatedAt)/60000) : null;
+  const online=age!==null && age<3;
+  bar.innerHTML="";
+  bar.append(
+    firarEl("span","viewer-eye","👀 İzleme modu"),
+    firarEl("span","viewer-state "+(online?"on":"off"),
+      online ? "● Canlı" :
+      age===null ? "Panel henüz veri göndermedi" :
+      "Panel kapalı · son güncelleme "+(age<60?age+" dk":Math.floor(age/60)+" saat")+" önce")
+  );
+}
+
+function firarStartViewer(){
+  document.body.classList.add("viewer");
+  renderViewerBar();
+  if(!firarCloudReady()){
+    $("viewerBar").append(firarEl("span","viewer-state off","Paylaşım ayarlanmamış."));
+    return;
+  }
+
+  fetch(firarDbUrl("panel"))
+    .then(r=>r.json())
+    .then(data=>{firarViewerSet("/",data||{},false);firarViewerApply();})
+    .catch(()=>{});
+
+  try{
+    const stream=new EventSource(firarDbUrl("panel"));
+    const handle=merge=>event=>{
+      try{
+        const msg=JSON.parse(event.data);
+        firarViewerSet(msg.path,msg.data,merge);
+        firarViewerApply();
+      }catch(e){}
+    };
+    stream.addEventListener("put",handle(false));
+    stream.addEventListener("patch",handle(true));
+  }catch(e){}
+
+  setInterval(renderViewerBar,30000);
+}
+
+if(FIRAR_VIEWER){
+  firarStartViewer();
+}else{
+  renderCloudBox();
+  firarScheduleSync();
+}
+</script>
+</body>
+</html>
