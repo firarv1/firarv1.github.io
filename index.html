@@ -2205,7 +2205,6 @@ body.viewer .coupon-tools{display:none !important}
   <textarea id="pasteText" rows="6"
     placeholder="Bahis sitesindeki kupon yazısını buraya yapıştırın"
     style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #344866;background:#18263d;color:white;font:inherit"></textarea>
-  <button id="pasteRead">Metni oku</button>
   <button id="pasteFind">SofaScore'da bul</button>
   <button id="pasteAdd">Kupona aktar</button>
   <div id="pasteResult"></div>
@@ -2291,7 +2290,7 @@ const $=id=>document.getElementById(id);
 const FIRAR_CLOUD={
   apiKey:"AIzaSyAIXSdUA2MHX5j2bF59AMt7AWw6MDcKx8g",
   dbUrl:"https://firarv1-default-rtdb.europe-west1.firebasedatabase.app",
-  siteUrl:"https://parlakfatih580-alt.github.io/firar/"
+  siteUrl:"https://firarv1.github.io/"
 };
 /* Siteden (internet adresinden) açılınca izleme modu */
 const FIRAR_VIEWER=/^https?:$/.test(location.protocol);
@@ -2847,15 +2846,20 @@ async function findSofaMatch(match){
 
  /* Önceki kontrol bitmeden yenisi başlamasın */
  var firarChecking=false;
+ var firarCheckPromise=null;
  async function checkResults(){
   if(FIRAR_VIEWER)return;
   if(firarChecking)return;
   firarChecking=true;
-  try{
-    return await checkResultsRun();
-  }finally{
-    firarChecking=false;
-  }
+  firarCheckPromise=(async()=>{
+    try{
+      return await checkResultsRun();
+    }finally{
+      firarChecking=false;
+      firarCheckPromise=null;
+    }
+  })();
+  return firarCheckPromise;
  }
 
  async function checkResultsRun(){
@@ -3862,9 +3866,21 @@ function addCheckButton(){
   button.onclick=async()=>{
     button.disabled=true;
     button.textContent="Kontrol ediliyor...";
-    await checkResults();
+    try{
+      /* Otomatik kontrol sürüyorsa önce onun bitmesi beklenir, sonra yeniden kontrol edilir */
+      if(firarCheckPromise){
+        try{await firarCheckPromise;}catch(e){}
+      }
+      await checkResults();
+      const time=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+      button.textContent="✓ Kontrol edildi ("+time+")";
+    }catch(e){
+      button.textContent="Kontrol edilemedi, tekrar deneyin";
+    }
     button.disabled=false;
-    button.textContent="Sonuçları şimdi kontrol et";
+    setTimeout(()=>{
+      if(!button.disabled)button.textContent="Sonuçları şimdi kontrol et";
+    },4000);
   };
 
   box.appendChild(button);
@@ -4350,7 +4366,7 @@ function readCouponText(text){
   const matches=[];
 
   lines.forEach(line=>{
-        line.split(/\s+\/\s+|,\s*/).forEach(part=>{
+        line.split(/\s+\/\s*|\s*\/\s+|,\s*/).forEach(part=>{
             let m=part.match(/^(.+?)\s+(?:[-–]|vs\.?)\s+(.+)$/i);
       if(!m && (part.match(/[-–]/g)||[]).length===1){
         m=part.match(/^(.+?)[-–](.+)$/);
@@ -4444,28 +4460,10 @@ function readCouponText(text){
   };
 }
 
-$("pasteRead").onclick=()=>{
-  const r=readCouponText($("pasteText").value);
-  const box=$("pasteResult");
-  box.innerHTML="";
-
-  const add=text=>{
-    const line=document.createElement("div");
-    line.textContent=text;
-    box.appendChild(line);
-  };
-
-  add("Tutar: "+(r.amount??"bulunamadı"));
-  add("Oran: "+(r.odd??"bulunamadı"));
-  add("Bulunan maç sayısı: "+r.matches.length);
-  r.matches.forEach((m,i)=>add((i+1)+". "+m.name+(m.blockPick?"  →  "+m.blockPick:"")));
-};
-
-
-
-
-
 let pasteFound=[];
+let pasteToken=0;
+let pasteSearch=null;
+let pasteSearchText="";
 
 function pasteWords(name){
   const skip=["fc","cf","sc","sk","fk","kf","ac","as","afc","bk","if","cd","ud","sv","club","calcio","the"];
@@ -4592,7 +4590,9 @@ async function pasteFindMatch(m){
 
 
 async function pasteFindAll(){
-  const r=readCouponText($("pasteText").value);
+  const token=++pasteToken;
+  pasteSearchText=$("pasteText").value;
+  const r=readCouponText(pasteSearchText);
   const box=$("pasteResult");
   box.innerHTML="";
   pasteFound=[];
@@ -4609,6 +4609,7 @@ async function pasteFindAll(){
 
     try{
        const e=await pasteFindAny(m);
+      if(token!==pasteToken)return;
 
       if(e){
         const name=e.homeTeam.name+" - "+e.awayTeam.name;
@@ -4623,17 +4624,55 @@ async function pasteFindAll(){
         line.style.color="#f87171";
       }
     }catch(error){
+      if(token!==pasteToken)return;
       line.textContent="✗ "+m.name+"  →  SofaScore'a ulaşılamadı";
       line.style.color="#f87171";
     }
   }
 }
 
-$("pasteFind").onclick=pasteFindAll;
+function pasteStartFind(){
+  pasteSearch=pasteFindAll();
+  return pasteSearch;
+}
 
-$("pasteAdd").onclick=()=>{
+$("pasteFind").onclick=pasteStartFind;
+
+/* Metin yapıştırılınca maçlar kendiliğinden aranır */
+let pasteTimer=null;
+$("pasteText").addEventListener("input",()=>{
+  clearTimeout(pasteTimer);
+  pasteTimer=setTimeout(()=>{
+    const text=$("pasteText").value;
+    if(text.trim().length<10 || text===pasteSearchText)return;
+    pasteStartFind();
+  },700);
+});
+
+$("pasteAdd").onclick=async()=>{
+  const text=$("pasteText").value;
+  if(!text.trim()){
+    alert("Önce kupon metnini yapıştırın.");
+    return;
+  }
+
+  /* Arama bitmediyse ya da metin değiştiyse önce arama tamamlanır */
+  clearTimeout(pasteTimer);
+  if(text!==pasteSearchText)pasteStartFind();
+  const btn=$("pasteAdd");
+  btn.disabled=true;
+  try{
+    while(pasteSearch){
+      const current=pasteSearch;
+      await current;
+      if(current===pasteSearch)break;
+    }
+  }finally{
+    btn.disabled=false;
+  }
+
   if(!pasteFound.length){
-    alert("Önce SofaScore'da bul düğmesine basın.");
+    alert("Maçlar SofaScore'da bulunamadı. Metni kontrol edin ya da maçları elle ekleyin.");
     return;
   }
 
@@ -4750,7 +4789,7 @@ function pasteSmartPick(text,m){
   if(/ev sahib\S*( takım\S*)? kazanır/.test(sideText))return "MS 1";
   const line=String(text||"")
     .split(/\r?\n/)
-           .find(x=>/müsabakalarda|maçlarda|karşılaşmalarda|tüm maçlar|tüm takımlar/i.test(x));
+           .find(x=>/müsabakalar(da|ın)|maçlar(da|ın)|karşılaşmalar(da|ın)|tüm maçlar|tüm takımlar/i.test(x));
   if(line){
     const lineLow=line.replace(/İ/g,"i").toLowerCase();
     const points=
@@ -5380,11 +5419,16 @@ function firarIsLive(coupon){
   return (coupon.matches||[]).some(m=>m.live);
 }
 
+/* Canlı filtresi: sonucu belli olmamış (bekleyen) ve içinde canlı maç olan kuponlar */
+function firarIsLiveOpen(coupon){
+  return coupon.status==="Bekliyor" && firarIsLive(coupon);
+}
+
 function firarFilterPass(coupon){
   const f=firarFilterState();
   if(f.site && coupon.site!==f.site)return false;
   if(f.status==="all")return true;
-  if(f.status==="live")return firarIsLive(coupon);
+  if(f.status==="live")return firarIsLiveOpen(coupon);
   return coupon.status===f.status;
 }
 
@@ -5396,7 +5440,7 @@ function renderCouponFilter(list){
 
   const items=[
     ["all","Tümü",()=>true],
-    ["live","Canlı",firarIsLive],
+    ["live","Canlı",firarIsLiveOpen],
     ["Bekliyor","Bekleyen",c=>c.status==="Bekliyor"],
     ["Kazandı","Kazanan",c=>c.status==="Kazandı"],
     ["Kaybetti","Kaybeden",c=>c.status==="Kaybetti"],
