@@ -2647,6 +2647,16 @@ day:$("viewDate").value||localDate(),
   alert("Kupon kaydedildi.");
 };
 
+/* İlk yarıya bağlı bahisler: "İY 1", "İY 1.5 Üst" (devrede belli olur),
+   "İY 1 / MS 1" (ilk yarı tutmazsa devrede kaybeder) */
+function firarHalfPick(pick){
+  const p=String(pick||"").replace(/İ/g,"i").toLowerCase().trim();
+  const combo=p.match(/^(iy [12x])\s*\/\s*ms [12x]$/);
+  if(combo)return {pick:combo[1],needFull:true};
+  if(/^iy ([12x]|\d+\.5 (üst|alt))$/.test(p))return {pick:p,needFull:false};
+  return null;
+}
+
 function resultFor(pick,e){
   const h=Number(e.intHomeScore);
   const a=Number(e.intAwayScore);
@@ -2893,6 +2903,7 @@ async function findSofaMatch(match){
       try{
         let event=null;
         let finishedMatch=false;
+        let halfOver=false;
 
         if(match.source==="sofascore" && match.sofaId){
           if(!eventCache[match.sofaId]){
@@ -3038,6 +3049,13 @@ if(extraPhase && sofaStatus!=="finished" && sofaStatus!=="afterpenalties"){
     "Uzatma "+Math.min(105,90+passed)+"'";
 }
 
+/* İlk yarı bitti mi? (devre arası, 2. yarı, uzatma ya da maç sonu) */
+halfOver=
+  !isBasket &&
+  home.period1!=null && away.period1!=null &&
+  sofaStatus!=="notstarted" &&
+  !sofaStatusText.includes("1st half");
+
 finishedMatch=
   sofaStatus==="finished" ||
   sofaStatus==="afterpenalties" ||
@@ -3096,6 +3114,13 @@ match.live=false;
 
         if(finishedMatch){
           match.result=resultFor(match.pick,event);
+        }else if(halfOver && firarHalfPick(match.pick)){
+          /* İlk yarı bahsi: devre bitince sonuç bellidir, maç sonunu bekleme */
+          const early=resultFor(firarHalfPick(match.pick).pick,event);
+          match.result=
+            early==="Kaybetti" ? "Kaybetti" :
+            early==="Kazandı" && !firarHalfPick(match.pick).needFull ? "Kazandı" :
+            "Bekliyor";
         }else{
           match.result="Bekliyor";
         }
