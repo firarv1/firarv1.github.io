@@ -2312,6 +2312,36 @@ const FIRAR_VIEWER=/^https?:$/.test(location.protocol);
 let api=localStorage.getItem("firar_api")||"";
 let chosen=[];
 let coupons=JSON.parse(localStorage.getItem("firar_coupons")||"[]");
+
+/* Bir kerelik düzeltme: içinde "/" geçen site bahis adları (örn. "Skor Üst/Alt")
+   yanlışlıkla İY/MS sanılıp Kaybetti yazılmıştı. Bu maçlar yeniden kontrol edilir. */
+(function firarFixSlashPicks(){
+  if(FIRAR_VIEWER)return;
+  try{
+    if(localStorage.getItem("firar_fix_slash_pick"))return;
+    let changed=false;
+    coupons.forEach(c=>{
+      let touched=false;
+      (c.matches||[]).forEach(m=>{
+        const p=String(m.pick||"").replace(/İ/g,"i").toLowerCase().trim();
+        const wrongSlash=p.includes("/") && !/^iy [12x]\s*\/\s*ms [12x]$/.test(p);
+        if(wrongSlash && m.result!=="Bekliyor"){
+          m.result="Bekliyor";
+          m.done=false;
+          touched=true;
+        }
+      });
+      if(touched){
+        changed=true;
+        if(c.status==="Kaybetti" && !(c.matches||[]).some(m=>m.result==="Kaybetti")){
+          c.status="Bekliyor";
+        }
+      }
+    });
+    if(changed)localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+    localStorage.setItem("firar_fix_slash_pick","1");
+  }catch(e){}
+})();
 function localDate(){
   const d=new Date();
   const offset=d.getTimezoneOffset()*60000;
@@ -2667,8 +2697,48 @@ function firarHalfPick(pick){
   const p=String(pick||"").replace(/İ/g,"i").toLowerCase().trim();
   const combo=p.match(/^(iy [12x])\s*\/\s*ms [12x]$/);
   if(combo)return {pick:combo[1],needFull:true};
-  if(/^iy ([12x]|\d+\.5 (üst|alt))$/.test(p))return {pick:p,needFull:false};
+  if(/^iy ([12x]|\d+\.5 (üst|alt)|(ev sahibi|deplasman) takım \d+\.5 (üst|alt))$/.test(p))return {pick:p,needFull:false};
   return null;
+}
+
+/* Sitelerin kendi yazdığı bahis adını panelin standart adına çevirir.
+   Örn. "Besiktas JK Skor Üst/Alt 0.5, 1. Yarı: Besiktas JK Üst 0.5"
+     -> "İY Ev sahibi takım 0.5 Üst" (Beşiktaş ev sahibiyse) */
+function firarCanonPick(pick,homeName,awayName){
+  const raw=String(pick||"");
+  const p=raw.replace(/İ/g,"i").toLowerCase().trim();
+  /* Zaten standart bir bahisse dokunma */
+  if(/^(ms [12x]|iy [12x]( \/ ms [12x])?|iy \d+\.5 (üst|alt)|\d+\.5 (üst|alt)|(iy )?(ev sahibi|deplasman) takım \d+\.5 (üst|alt)|kg (var|yok)|2y \d+\.5 (üst|alt)|korner \d+\.5 (üst|alt)|toplam sayı [\d.]+ (üst|alt))$/.test(p))return raw;
+  if(!/(üst|alt|over|under)/.test(p) || !/\d[.,]5/.test(p))return raw;
+  /* Gol dışındaki pazarlara (korner, kart, şut...) dokunma */
+  if(/(korner|corner|kart|card|şut|shot|faul|foul|ofsayt|offside|taç|sayı|point|set|game|ribaund|asist)/.test(p))return raw;
+
+  const half=/(1\.?\s*yarı|ilk yarı|1st half|first half)/.test(p);
+  const second=/(2\.?\s*yarı|ikinci yarı|2nd half|second half)/.test(p);
+  if(second)return raw;
+
+  /* Seçim kısmı: son ":" işaretinden sonrası */
+  const sel=p.includes(":") ? p.slice(p.lastIndexOf(":")+1).trim() : p;
+  let m=sel.match(/^(.*?)\s*(üst|alt|over|under)\s*(\d+)[.,]5\s*$/);
+  let team,dir,n;
+  if(m){team=m[1];dir=m[2];n=m[3];}
+  else{
+    m=sel.match(/^(.*?)\s*(\d+)[.,]5\s*(üst|alt|over|under)\s*$/);
+    if(!m)return raw;
+    team=m[1];n=m[2];dir=m[3];
+  }
+  dir=/üst|over/.test(dir)?"Üst":"Alt";
+  team=team.replace(/(gol|skor|toplam|maç)\s*$/,"").trim();
+
+  let side="";
+  if(team && typeof pasteSameTeam==="function"){
+    if(homeName && pasteSameTeam(team,{name:homeName}))side="home";
+    else if(awayName && pasteSameTeam(team,{name:awayName}))side="away";
+    else return raw;
+  }
+  const prefix=half?"İY ":"";
+  if(side)return prefix+(side==="home"?"Ev sahibi takım ":"Deplasman takım ")+n+".5 "+dir;
+  return prefix+n+".5 "+dir;
 }
 
 function resultFor(pick,e){
@@ -2679,7 +2749,8 @@ function resultFor(pick,e){
     return "Bekliyor";
   }
 
-  const p=(pick||"").replace(/İ/g,"i").toLowerCase().trim();
+  const canon=firarCanonPick(pick,e.strHomeTeam,e.strAwayTeam);
+  const p=(canon||"").replace(/İ/g,"i").toLowerCase().trim();
   const home=h>a;
   const draw=h===a;
   const away=h<a;
@@ -2690,7 +2761,7 @@ function resultFor(pick,e){
   const halfAvailable=
     Number.isFinite(iyh)&&Number.isFinite(iya);
 
-  if(p.includes("/")){
+  if(/^iy [12x]\s*\/\s*ms [12x]$/.test(p)){
     if(!halfAvailable)return "Kontrol edilemiyor";
 
     const parts=p.split("/").map(x=>x.trim());
@@ -2799,6 +2870,15 @@ if(second){
     const goals=teamLine[1]==="ev sahibi"?h:a;
     const n=Number(teamLine[2]);
     return teamLine[3]==="üst" ? win(goals>n) : win(goals<=n);
+  }
+
+  /* İlk yarı takım golü: "İY Ev sahibi takım 0.5 Üst" */
+  const halfTeam=p.match(/^iy (ev sahibi|deplasman) takım (\d+)\.5 (üst|alt)$/);
+  if(halfTeam){
+    if(!halfAvailable)return "Kontrol edilemiyor";
+    const goals=halfTeam[1]==="ev sahibi"?iyh:iya;
+    const n=Number(halfTeam[2]);
+    return halfTeam[3]==="üst" ? win(goals>n) : win(goals<=n);
   }
 
   const halfLine=p.match(/^iy (\d+)\.5 (üst|alt)$/);
@@ -2951,7 +3031,9 @@ async function findSofaMatch(match){
   intHomeScore:isBasket ? home.current : (home.normaltime ?? home.current),
   intAwayScore:isBasket ? away.current : (away.normaltime ?? away.current),
   intHalfHomeScore:isBasket ? undefined : home.period1,
-  intHalfAwayScore:isBasket ? undefined : away.period1
+  intHalfAwayScore:isBasket ? undefined : away.period1,
+  strHomeTeam:sofaEvent.homeTeam?.name||"",
+  strAwayTeam:sofaEvent.awayTeam?.name||""
 };
 
           const sofaStatus=String(
@@ -3135,12 +3217,13 @@ match.live=false;
 
         if(finishedMatch){
           match.result=resultFor(match.pick,event);
-        }else if(halfOver && firarHalfPick(match.pick)){
+        }else if(halfOver && firarHalfPick(firarCanonPick(match.pick,event.strHomeTeam,event.strAwayTeam))){
+          const hp=firarHalfPick(firarCanonPick(match.pick,event.strHomeTeam,event.strAwayTeam));
           /* İlk yarı bahsi: devre bitince sonuç bellidir, maç sonunu bekleme */
-          const early=resultFor(firarHalfPick(match.pick).pick,event);
+          const early=resultFor(hp.pick,event);
           match.result=
             early==="Kaybetti" ? "Kaybetti" :
-            early==="Kazandı" && !firarHalfPick(match.pick).needFull ? "Kazandı" :
+            early==="Kazandı" && !hp.needFull ? "Kazandı" :
             "Bekliyor";
         }else{
           match.result="Bekliyor";
@@ -4891,6 +4974,10 @@ function pasteTokens(text){
 }
 
 function pasteSmartPick(text,m){
+  return firarCanonPick(pasteSmartPickRaw(text,m),m&&m.home,m&&m.away);
+}
+
+function pasteSmartPickRaw(text,m){
   if(m && m.blockPick)return m.blockPick;
   const sideText=String(text||"").replace(/İ/g,"i").toLowerCase();
   if(/deplasman takım\S* kazanır/.test(sideText))return "MS 2";
