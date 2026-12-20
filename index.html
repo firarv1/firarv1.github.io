@@ -2941,6 +2941,11 @@ async function findSofaMatch(match){
             sofaEvent.tournament?.category?.sport?.slug||"football"
           )==="basketball";
           match.sport=isBasket?"basketball":"football";
+          /* Kırmızı kartlar (SofaScore sadece varsa gönderir) */
+          if(!isBasket){
+            match.redHome=Number(sofaEvent.homeRedCards)||0;
+            match.redAway=Number(sofaEvent.awayRedCards)||0;
+          }
 
           event={
   intHomeScore:isBasket ? home.current : (home.normaltime ?? home.current),
@@ -4556,9 +4561,10 @@ function pasteWords(name){
     .filter(w=>w && !skip.includes(w));
 }
 
-function pasteSameTeam(text,team){
-  const alias=firarAlias(text);
-  if(alias && pasteSameTeam(alias,team))return true;
+function pasteSameTeam(text,team,noAlias){
+  /* Takma ad (örn. Barselona -> Barcelona) bir kez denenir */
+  const alias=noAlias ? "" : firarAlias(text);
+  if(alias && pasteSameTeam(alias,team,true))return true;
 
   const a=pasteWords(text);
   if(!a.length||!team)return false;
@@ -4757,6 +4763,11 @@ $("pasteAdd").onclick=async()=>{
   const r=readCouponText($("pasteText").value);
   let added=0;
 
+  /* Yapıştırılan metin tek bir kupondur: önceki aktarımdan kalan maçlar silinir,
+     böylece iki kuponun maçları birbirine karışmaz */
+  const leftover=chosen.length;
+  chosen=[];
+
   pasteFound.forEach(m=>{
     const id="sofa_"+m.sofaId;
     if(chosen.some(x=>x.id===id))return;
@@ -4786,7 +4797,7 @@ $("pasteAdd").onclick=async()=>{
     $("site").classList.add("need-site");
   }
 
-  alert(added+" maç kupona eklendi."+
+  alert((leftover?"Önceki kupondan kalan "+leftover+" maç temizlendi.\n":"")+added+" maç kupona eklendi."+
     (siteFound ? " Site: "+siteFound+"." : " Site tanınamadı, lütfen siteyi seçin.")+
     " Seçimleri kontrol edip Kuponu kaydet'e basın.");
 };
@@ -4802,6 +4813,25 @@ function pastePick(text,m){
   if(goals){
     const pick=goals[1]+".5 "+(goals[2]==="üst"?"Üst":"Alt");
     if(["2.5 Üst","2.5 Alt","3.5 Üst","3.5 Alt"].includes(pick))return pick;
+  }
+
+  /* "Arsenal, Atalanta ve Torino 1.5 üst gol atar" -> takım golü */
+  const teamGoalLine=all.split(/\r?\n/).find(x=>/gol\s+atar/i.test(x) && !/tüm\s+takımlar|her\s+iki/i.test(x));
+  if(teamGoalLine && m.home){
+    const g=teamGoalLine.replace(/İ/g,"i").match(/^(.*?)\s+(?:(\d)[.,]5\s*(üst|alt)\s+)?gol\s+atar/i);
+    if(g){
+      const teams=g[1].replace(/^[^\p{L}\d]+/u,"")
+        .split(/&|,|\s+ve\s+|\s+and\s+/)
+        .map(x=>x.trim())
+        .filter(Boolean);
+      const num=g[2]||"0";
+      const dir=String(g[3]||"üst").toLowerCase()==="alt"?"Alt":"Üst";
+      const home=teams.some(t=>pasteSameTeam(t,{name:m.home}));
+      const away=teams.some(t=>pasteSameTeam(t,{name:m.away}));
+      if(home && away && num==="0" && dir==="Üst")return "KG Var";
+      if(home)return "Ev sahibi takım "+num+".5 "+dir;
+      if(away)return "Deplasman takım "+num+".5 "+dir;
+    }
   }
 
     const line=all.split(/\r?\n/).find(x=>/kazanır|\bwins?\b/i.test(x));
@@ -5476,6 +5506,8 @@ function firarAlias(name){
     "zenit st petersburg":"Zenit",
     "maccabi tel aviv":"Maccabi Tel Aviv",
     "atletico madrid":"Atlético Madrid",
+    "celta de vigo":"Celta Vigo",
+    "celta vigo":"Celta Vigo",
     "munih":"München"
   };
   return names[key]||"";
@@ -5620,13 +5652,26 @@ function firarCollectChanges(){
           goalDone[id]=true;
           events.push({type:"goal",match:m,score:score});
         }
+        /* Gol iptal (VAR): skor geriye gitti */
+        if(isFootball && m.live && before && now[0]+now[1]<before[0]+before[1] && !goalDone[id]){
+          goalDone[id]=true;
+          events.push({type:"goalCancel",match:m,score:score,before:prev.score});
+        }
+        /* Kırmızı kart */
+        const redBefore=(prev.redHome||0)+(prev.redAway||0);
+        const redNow=(m.redHome||0)+(m.redAway||0);
+        if(m.sport!=="basketball" && m.live && redNow>redBefore && !goalDone["red|"+id]){
+          goalDone["red|"+id]=true;
+          const side=(m.redHome||0)>(prev.redHome||0) ? "home" : "away";
+          events.push({type:"red",match:m,side:side});
+        }
         if(prev.result==="Bekliyor" && (result==="Kazandı"||result==="Kaybetti") && !resultDone[id]){
           resultDone[id]=true;
           events.push({type:result==="Kazandı"?"hit":"miss",match:m});
         }
       }
 
-      firarSeen.match[key]={score:score,result:result};
+      firarSeen.match[key]={score:score,result:result,redHome:m.redHome||0,redAway:m.redAway||0};
     });
 
     /* Son maça kaldı: diğer bütün maçlar tuttu, tek maç bekliyor */
@@ -5674,6 +5719,22 @@ function firarEventText(ev){
     return {
       icon:"⚽",tone:"goal",title:"GOL!",
       body:(m.name||"Maç")+"  "+ev.score+(m.liveText?" · "+m.liveText:"")+"\nSeçimin: "+(m.pick||"-")
+    };
+  }
+  if(ev.type==="goalCancel"){
+    const m=ev.match;
+    return {
+      icon:"🚫",tone:"miss",title:"GOL İPTAL!",
+      body:(m.name||"Maç")+"  "+(ev.before||"")+" → "+ev.score+(m.liveText?" · "+m.liveText:"")+"\nSeçimin: "+(m.pick||"-")
+    };
+  }
+  if(ev.type==="red"){
+    const m=ev.match;
+    const parts=String(m.name||"").split(" - ");
+    const team=ev.side==="home" ? (parts[0]||"Ev sahibi") : (parts[1]||"Deplasman");
+    return {
+      icon:"🟥",tone:"miss",title:"Kırmızı kart!",
+      body:team+" "+(11-((ev.side==="home"?m.redHome:m.redAway)||1))+" kişi kaldı · "+(m.name||"Maç")+(firarScoreText(m)?" "+firarScoreText(m):"")+(m.liveText?" · "+m.liveText:"")+"\nSeçimin: "+(m.pick||"-")
     };
   }
   if(ev.type==="hit"){
@@ -7025,7 +7086,8 @@ function firarTgMatchLine(m){
     m.live ? "🔴" : "⏳";
   let tail="";
   if(m.live){
-    tail=" "+(score||"")+(m.liveText?" · "+m.liveText:"");
+    const reds=(m.redHome||0)+(m.redAway||0);
+    tail=" "+(score||"")+(m.liveText?" · "+m.liveText:"")+(reds?" "+"🟥".repeat(Math.min(reds,3)):"");
   }else if(score && m.result!=="Bekliyor"){
     tail=" "+score;
   }
