@@ -2706,6 +2706,7 @@ function firarHalfPick(pick){
      -> "İY Ev sahibi takım 0.5 Üst" (Beşiktaş ev sahibiyse) */
 function firarCanonPick(pick,homeName,awayName){
   const raw=String(pick||"");
+  if(raw.includes(" + "))return raw;
   const p=raw.replace(/İ/g,"i").toLowerCase().trim();
   /* Zaten standart bir bahisse dokunma */
   if(/^(ms [12x]|iy [12x]( \/ ms [12x])?|iy \d+\.5 (üst|alt)|\d+\.5 (üst|alt)|(iy )?(ev sahibi|deplasman) takım \d+\.5 (üst|alt)|kg (var|yok)|2y \d+\.5 (üst|alt)|korner \d+\.5 (üst|alt)|toplam sayı [\d.]+ (üst|alt))$/.test(p))return raw;
@@ -2742,6 +2743,18 @@ function firarCanonPick(pick,homeName,awayName){
 }
 
 function resultFor(pick,e){
+  /* Birleşik bahis: "MS 2 + 3.5 Üst" -> hepsi tutmalı */
+  if(String(pick||"").includes(" + ")){
+    const parts=String(pick).split(" + ").map(x=>resultFor(x.trim(),e));
+    if(parts.includes("Kaybetti"))return "Kaybetti";
+    if(parts.every(x=>x==="Kazandı"))return "Kazandı";
+    if(parts.includes("Bekliyor"))return "Bekliyor";
+    return parts.find(x=>x!=="Kazandı")||"Bekliyor";
+  }
+  return resultForOne(pick,e);
+}
+
+function resultForOne(pick,e){
   const h=Number(e.intHomeScore);
   const a=Number(e.intAwayScore);
 
@@ -4636,7 +4649,7 @@ function pasteWords(name){
   return String(name||"")
     .replace(/İ/g,"i")
     .toLowerCase()
-    .replace(/æ/g,"ae").replace(/ø/g,"o").replace(/ß/g,"ss").replace(/ı/g,"i")
+    .replace(/æ/g,"ae").replace(/ø/g,"o").replace(/ß/g,"ss").replace(/ı/g,"i").replace(/ə/g,"e")
     .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .replace(/[^a-z0-9]+/g," ")
     .trim()
@@ -4974,7 +4987,31 @@ function pasteTokens(text){
 }
 
 function pasteSmartPick(text,m){
+  const combo=pasteComboPick(text,m);
+  if(combo)return combo;
   return firarCanonPick(pasteSmartPickRaw(text,m),m&&m.home,m&&m.away);
+}
+
+/* "Al Hilal & Benfica Kazanır ve Karşılaşmalarda 3.5 Üst Gol Olur"
+   -> her maç için "MS 2 + 3.5 Üst" gibi birleşik bahis */
+function pasteComboPick(text,m){
+  if(!m||!m.home)return "";
+  const line=String(text||"").split(/\r?\n/).find(x=>/kazanır/i.test(x) && /\s(ve|and|&)\s.*(üst|alt|gol|kg)/i.test(x.replace(/^.*?kazanır/i,"")));
+  if(!line)return "";
+  const idx=line.search(/kazanır/i);
+  const winPart=line.slice(0,idx);
+  const rest=line.slice(idx).replace(/^kazanır\s*/i,"").replace(/^(ve|and|&)\s+/i,"");
+  if(!rest.trim())return "";
+
+  const teams=winPart.replace(/^[^\p{L}\d]+/u,"").split(/&|,|\s+ve\s+|\s+and\s+/).map(x=>x.trim()).filter(Boolean);
+  let win="";
+  if(teams.some(t=>pasteSameTeam(t,{name:m.home})))win="MS 1";
+  else if(teams.some(t=>pasteSameTeam(t,{name:m.away})))win="MS 2";
+  if(!win)return "";
+
+  const other=firarCanonPick(pasteSmartPickRaw(rest,m),m.home,m.away);
+  if(!other || /^ms [12x]$/i.test(other))return win;
+  return win+" + "+other;
 }
 
 function pasteSmartPickRaw(text,m){
@@ -5594,6 +5631,14 @@ function firarAlias(name){
     "maccabi tel aviv":"Maccabi Tel Aviv",
     "atletico madrid":"Atlético Madrid",
     "celta de vigo":"Celta Vigo",
+    "karabag":"Qarabağ",
+    "karabag fk":"Qarabağ",
+    "safa":"Şəfa",
+    "safa baku":"Şəfa",
+    "shafa":"Şəfa",
+    "kabala":"Qəbələ",
+    "gabala":"Qəbələ",
+    "sumgayit":"Sumqayıt",
     "celta vigo":"Celta Vigo",
     "munih":"München"
   };
@@ -5722,6 +5767,10 @@ function firarCollectChanges(){
 
   coupons.forEach(c=>{
     const couponKey=firarCouponKey(c);
+    /* Kupon önceden yattıysa / sonuçlandıysa maçlarının bildirimi gelmez.
+       (Kuponu yatıran maçın bildirimi bu turda hâlâ gelir.) */
+    const seenStatus=firarSeen.coupon[couponKey];
+    const wasOpen=(seenStatus===undefined ? c.status : seenStatus)==="Bekliyor";
 
     (c.matches||[]).forEach(m=>{
       const key=couponKey+"|"+(m.sofaId||m.name);
@@ -5730,7 +5779,7 @@ function firarCollectChanges(){
       const result=m.result||"Bekliyor";
       const prev=firarSeen.match[key];
 
-      if(prev && firarSeenReady && c.status!=="Bozduruldu"){
+      if(prev && firarSeenReady && wasOpen){
         const before=firarScorePair(prev.score);
         const now=firarScorePair(score);
         /* Gol bildirimi sadece futbolda (basketbolda her sayı değişir) */
@@ -6594,19 +6643,23 @@ function renderViewerBar(){
   );
 }
 
-function firarStartViewer(){
-  document.body.classList.add("viewer");
-  renderViewerBar();
-  if(!firarCloudReady()){
-    $("viewerBar").append(firarEl("span","viewer-state off","Paylaşım ayarlanmamış."));
-    return;
-  }
+var firarViewerStream=null;
+var firarViewerLastFetch=0;
 
-  fetch(firarDbUrl("panel"))
+/* Verinin tamamını yeniden çeker */
+function firarViewerRefresh(){
+  firarViewerLastFetch=Date.now();
+  return fetch(firarDbUrl("panel"),{cache:"no-store"})
     .then(r=>r.json())
     .then(data=>{firarViewerSet("/",data||{},false);firarViewerApply();})
     .catch(()=>{});
+}
 
+/* Canlı bağlantıyı (yeniden) kurar */
+function firarViewerConnect(){
+  try{
+    if(firarViewerStream)firarViewerStream.close();
+  }catch(e){}
   try{
     const stream=new EventSource(firarDbUrl("panel"));
     const handle=merge=>event=>{
@@ -6618,7 +6671,44 @@ function firarStartViewer(){
     };
     stream.addEventListener("put",handle(false));
     stream.addEventListener("patch",handle(true));
+    firarViewerStream=stream;
   }catch(e){}
+}
+
+function firarStartViewer(){
+  document.body.classList.add("viewer");
+  renderViewerBar();
+  if(!firarCloudReady()){
+    $("viewerBar").append(firarEl("span","viewer-state off","Paylaşım ayarlanmamış."));
+    return;
+  }
+
+  firarViewerRefresh();
+  firarViewerConnect();
+
+  /* Telefon uygulamaya geri dönünce (arka plandan) bağlantı tazelenir */
+  const wake=()=>{
+    if(document.visibilityState!=="visible")return;
+    if(Date.now()-firarViewerLastFetch<3000)return;
+    firarViewerRefresh();
+    firarViewerConnect();
+  };
+  document.addEventListener("visibilitychange",wake);
+  window.addEventListener("focus",wake);
+  window.addEventListener("pageshow",wake);
+  window.addEventListener("online",wake);
+
+  /* Bağlantı koptuysa ya da 2 dakikadır yenilenmediyse kendini toparlar */
+  setInterval(()=>{
+    if(document.visibilityState!=="visible")return;
+    const dead=!firarViewerStream || firarViewerStream.readyState===2;
+    if(dead){
+      firarViewerRefresh();
+      firarViewerConnect();
+    }else if(Date.now()-firarViewerLastFetch>120000){
+      firarViewerRefresh();
+    }
+  },30000);
 
   setInterval(renderViewerBar,30000);
 }
