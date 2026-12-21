@@ -2163,6 +2163,13 @@ body.viewer .coupon-tools{display:none !important}
 .status-bozduruldu{background:#4d9be033 !important;color:#cfe3f7 !important}
 #saved .coupon.coupon-cashed{background:linear-gradient(180deg,#4d9be01c 0%,var(--inset) 55%) !important}
 .coupon-info > div.pay-cash b{color:#8cc0ef !important}
+/* Filtre açık uyarısı */
+.coupon-filter .filter-site.active{border:2px solid var(--clay) !important;color:var(--text) !important;font-weight:700}
+.filter-alert{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:4px;padding:10px 12px;border-radius:12px;background:#d977572b;border:1px solid var(--clay);
+  color:var(--text);font-size:14px;font-weight:600}
+.filter-alert button{width:auto !important;margin:0 !important;padding:6px 12px !important;border-radius:999px !important;
+  background:var(--clay) !important;color:#1c1b19 !important;font-weight:700 !important;border:0 !important}
 /* Telefon görünümü */
 @media(max-width:700px){
   body{padding:0 10px}
@@ -5714,7 +5721,7 @@ function renderCouponFilter(list){
 
   if(sites.length>1 || f.site){
     const select=document.createElement("select");
-    select.className="filter-site";
+    select.className="filter-site"+(f.site?" active":"");
     select.add(new Option("Tüm siteler",""));
     sites.forEach(site=>select.add(new Option(site,site)));
     select.value=f.site;
@@ -5723,6 +5730,28 @@ function renderCouponFilter(list){
       render();
     };
     box.appendChild(select);
+  }
+
+  /* Filtre açıksa büyük, belli bir uyarı */
+  if(f.status!=="all" || f.site){
+    const labels={live:"Canlı",Bekliyor:"Bekleyen",Kazandı:"Kazanan",Kaybetti:"Kaybeden",İptal:"İptal"};
+    const parts=[];
+    if(f.site)parts.push(f.site);
+    if(f.status!=="all")parts.push(labels[f.status]||f.status);
+    const hidden=list.length-list.filter(firarFilterPass).length;
+    const bar=document.createElement("div");
+    bar.className="filter-alert";
+    const text=document.createElement("span");
+    text.textContent="🔎 Sadece "+parts.join(" · ")+" gösteriliyor"+(hidden?" ("+hidden+" kupon gizli)":"");
+    const clear=document.createElement("button");
+    clear.type="button";
+    clear.textContent="✕ Filtreyi kaldır";
+    clear.onclick=()=>{
+      firarSetFilter({status:"all",site:""});
+      render();
+    };
+    bar.append(text,clear);
+    box.appendChild(bar);
   }
 
   const saved=$("saved");
