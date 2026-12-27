@@ -1355,6 +1355,7 @@ details.new-coupon[open] > summary::after{
 }
 
 .site-report-name.seka{color:#f43f5e}
+.site-report-name.betgit{color:#eab308}
 
 #sofaImportBox{
   opacity:.75;
@@ -2239,6 +2240,7 @@ body.viewer .coupon-tools{display:none !important}
 <option>DumanBet</option>
 <option>Yekbet</option>
 <option>Sekabet</option>
+<option>Betgit</option>
 </select>
 
 <div class="coupon-input-row">
@@ -2284,6 +2286,7 @@ body.viewer .coupon-tools{display:none !important}
   <p class="backup-info" id="backupInfo"></p>
   <button id="backupDownload" type="button">Yedek indir</button>
   <button id="backupUploadButton" type="button">Yedeği yükle</button>
+  <button id="backupCloudButton" type="button" hidden>☁️ Buluttan geri yükle</button>
   <input id="backupFile" type="file" accept=".json,application/json" hidden>
 </div>
 
@@ -2306,6 +2309,19 @@ body.viewer .coupon-tools{display:none !important}
 
 <script>
 const $=id=>document.getElementById(id);
+
+/* SofaScore isteği 12 saniyede cevap vermezse vazgeçilir (sayfa takılı kalmasın) */
+(function(){
+  const raw=window.fetch.bind(window);
+  window.fetch=(url,opt)=>{
+    if(String(url).includes("sofascore.com") && !(opt && opt.signal)){
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),12000);
+      return raw(url,Object.assign({},opt||{},{signal:ctrl.signal})).finally(()=>clearTimeout(timer));
+    }
+    return raw(url,opt);
+  };
+})();
 
 /* Paylaşım ayarları (Firebase) */
 const FIRAR_CLOUD={
@@ -2582,6 +2598,7 @@ function drawChosen(){
 "İY 1 / MS 1","İY 1 / MS X","İY 1 / MS 2",
 "İY X / MS 1","İY X / MS X","İY X / MS 2",
 "İY 2 / MS 1","İY 2 / MS X","İY 2 / MS 2",
+    "Her iki yarı 1","Her iki yarı 2",
     "İY 1.5 Üst","İY 1.5 Alt",
     "2Y 0.5 Üst","2Y 0.5 Alt","2Y 1.5 Üst","2Y 1.5 Alt","2Y 2.5 Üst","2Y 2.5 Alt",
     "Korner 8.5 Üst","Korner 8.5 Alt",
@@ -2599,8 +2616,20 @@ function drawChosen(){
     const select=document.createElement("select");
     options.forEach(text=>select.add(new Option(text,text)));
 
-    const autoPick=/^(Toplam Sayı |Korner |Ev sahibi takım |Deplasman takım |İY |2Y )?\d+\.5 (Üst|Alt)$/.test(match.pick||"") && !options.includes(match.pick);
+    const known=p=>{
+      try{
+        const r=resultFor(p,{intHomeScore:1,intAwayScore:0,intHalfHomeScore:1,intHalfAwayScore:0,intHomeCorners:5,intAwayCorners:4,intHomeShots:12,intAwayShots:9,intHomeSot:5,intAwaySot:3});
+        return r==="Kazandı"||r==="Kaybetti";
+      }catch(e){return false;}
+    };
+    const autoPick=!!match.pick && !options.includes(match.pick) && (/^Düello: /.test(match.pick) ||
+      (/^(Toplam Sayı |Korner |Ev sahibi takım |Deplasman takım |İY |2Y )?\d+\.5 (Üst|Alt)$/.test(match.pick) || known(match.pick)));
     if(autoPick)select.add(new Option(match.pick,match.pick),0);
+    if(match.duel && match.duel.a && match.duel.b){
+      ["Düello: "+match.duel.b.query,"Düello: "+match.duel.a.query].forEach(t=>{
+        if(![...select.options].some(o=>o.value===t))select.add(new Option(t,t),0);
+      });
+    }
 
     const manual=document.createElement("input");
     manual.type="text";
@@ -2679,7 +2708,8 @@ day:$("viewDate").value||localDate(),
   source:m.source||"thesportsdb",
   name:m.name,
   pick:m.pick||"MS 1",
-  matchOdd:m.matchOdd||null
+  matchOdd:m.matchOdd||null,
+  ...(m.duel?{duel:m.duel}:{})
 })),
 
     date:new Date().toLocaleString("tr-TR")
@@ -2702,6 +2732,8 @@ day:$("viewDate").value||localDate(),
    "İY 1 / MS 1" (ilk yarı tutmazsa devrede kaybeder) */
 function firarHalfPick(pick){
   const p=String(pick||"").replace(/İ/g,"i").toLowerCase().trim();
+  const bothHalf=p.match(/^her iki yarı ([12])$/);
+  if(bothHalf)return {pick:"iy "+bothHalf[1],needFull:true};
   const combo=p.match(/^(iy [12x])\s*\/\s*ms [12x]$/);
   if(combo)return {pick:combo[1],needFull:true};
   if(/^iy ([12x]|\d+\.5 (üst|alt)|(ev sahibi|deplasman) takım \d+\.5 (üst|alt))$/.test(p))return {pick:p,needFull:false};
@@ -2865,6 +2897,19 @@ if(cornerLine){
   return cornerLine[2]==="üst" ? win(hc+ac>n) : win(hc+ac<=n);
 }
 
+/* Şut / isabetli şut: "Deplasman takım şut 15.5 Üst", "İsabetli şut 8.5 Alt" */
+const shotLine=p.match(/^(ev sahibi takım |deplasman takım )?(isabetli )?şut (\d+)\.5 (üst|alt)$/);
+if(shotLine){
+  if(e.noStats)return "Kontrol edilemiyor";
+  const onTarget=!!shotLine[2];
+  const hs=Number(onTarget?e.intHomeSot:e.intHomeShots);
+  const as=Number(onTarget?e.intAwaySot:e.intAwayShots);
+  if(!Number.isFinite(hs)||!Number.isFinite(as))return "Bekliyor";
+  const v=shotLine[1]==="ev sahibi takım " ? hs : shotLine[1]==="deplasman takım " ? as : hs+as;
+  const n=Number(shotLine[3]);
+  return shotLine[4]==="üst" ? win(v>n) : win(v<=n);
+}
+
 const second=p.match(/^2y (\d)\.5 (üst|alt)$/);
 if(second){
   if(!halfAvailable)return "Kontrol edilemiyor";
@@ -2890,6 +2935,29 @@ if(second){
     const goals=teamLine[1]==="ev sahibi"?h:a;
     const n=Number(teamLine[2]);
     return teamLine[3]==="üst" ? win(goals>n) : win(goals<=n);
+  }
+
+  /* Tam sayı çizgi: "2 Üst" -> 3+ gol kazanır, tam 2 gol iade */
+  const wholeLine=p.match(/^(\d+) (üst|alt)$/);
+  if(wholeLine){
+    const n=Number(wholeLine[1]), total=h+a;
+    if(total===n)return "İade";
+    return wholeLine[2]==="üst" ? win(total>n) : win(total<n);
+  }
+
+  /* Farkla kazanır: "MS 2 (6+ fark)" */
+  const marginPick=p.match(/^ms ([12]) \((\d+)\+ fark\)$/);
+  if(marginPick){
+    const n=Number(marginPick[2]);
+    return marginPick[1]==="1" ? win(h-a>=n) : win(a-h>=n);
+  }
+
+  /* Her iki yarıyı da kazanır (iki yarıda da önde bitirir) */
+  const bothHalves=p.match(/^her iki yarı ([12])$/);
+  if(bothHalves){
+    if(!halfAvailable)return "Kontrol edilemiyor";
+    const sh=h-iyh, sa=a-iya;
+    return bothHalves[1]==="1" ? win(iyh>iya && sh>sa) : win(iya>iyh && sa>sh);
   }
 
   /* İlk yarı takım golü: "İY Ev sahibi takım 0.5 Üst" */
@@ -3002,6 +3070,12 @@ async function findSofaMatch(match){
     /* Eskiden "Kontrol edilemiyor" kalan korner seçimleri bir kez daha kontrol edilir */
     const oldCorner=/^korner/i.test(match.pick||"") && match.result==="Kontrol edilemiyor" && match.cornerTries==null;
     if(match.done && !oldCorner)continue;
+
+    /* Düello: iki ayrı maç birlikte kontrol edilir */
+    if(match.source==="duel"){
+      try{await firarCheckDuel(match,eventCache);}catch(e){}
+      continue;
+    }
 
     /* SofaScore'da 3 kez bulunamayan eski maçları tekrar arama */
     if(!match.sofaId && (match.lookupTried||0)>=3)continue;
@@ -3192,8 +3266,9 @@ if(extraPhase && home.normaltime!=null && away.normaltime!=null){
   finishedMatch=true;
 }
 
-/* Korner seçimi varsa korner sayısını SofaScore istatistiğinden al */
-if(/^korner/i.test(match.pick||"") && !isBasket && (match.live || finishedMatch)){
+/* Korner / şut seçimi varsa sayıları SofaScore istatistiğinden al */
+const needShots=/şut/i.test(match.pick||"");
+if((/korner/i.test(match.pick||"")||needShots) && !isBasket && (match.live || finishedMatch)){
   try{
     if(!statsCache[match.sofaId]){
       statsCache[match.sofaId]=fetch(
@@ -3201,18 +3276,26 @@ if(/^korner/i.test(match.pick||"") && !isBasket && (match.live || finishedMatch)
         encodeURIComponent(match.sofaId)+"/statistics"
       ).then(response=>response.json());
     }
-    const corners=firarCorners(await statsCache[match.sofaId]);
+    const statsData=await statsCache[match.sofaId];
+    const corners=firarCorners(statsData);
     if(corners){
       match.corners=corners;
       event.intHomeCorners=corners.home;
       event.intAwayCorners=corners.away;
     }
+    if(needShots){
+      const shots=firarStat(statsData,"totalShotsOnGoal",/^total shots$/i);
+      const sot=firarStat(statsData,"shotsOnGoal",/^shots on target$/i);
+      if(shots){match.shots=shots;event.intHomeShots=shots.home;event.intAwayShots=shots.away;}
+      if(sot){match.sot=sot;event.intHomeSot=sot.home;event.intAwaySot=sot.away;}
+    }
   }catch(error){}
 
-  /* Maç bitti ama 10 denemede korner bilgisi gelmediyse vazgeç */
-  if(finishedMatch && !match.corners){
+  /* Maç bitti ama 10 denemede istatistik gelmediyse vazgeç */
+  const haveStats=needShots ? (match.shots||match.sot) : match.corners;
+  if(finishedMatch && !haveStats){
     match.cornerTries=(match.cornerTries||0)+1;
-    if(match.cornerTries>=10)event.noCorners=true;
+    if(match.cornerTries>=10){event.noCorners=true;event.noStats=true;}
   }
 }
 
@@ -3269,9 +3352,20 @@ if(!manuallyFinal){
     coupon.status="Kaybetti";
   }else if(
     results.length &&
-    results.every(x=>x==="Kazandı")
+    results.every(x=>x==="Kazandı"||x==="İade")
   ){
-    coupon.status="Kazandı";
+    if(results.every(x=>x==="İade")){
+      coupon.status="İptal";
+    }else{
+      coupon.status="Kazandı";
+      /* İade olan maçların oranı kupondan düşer */
+      const refunds=(coupon.matches||[]).filter(m=>m.result==="İade");
+      if(refunds.length && refunds.every(m=>Number(m.matchOdd)>1)){
+        coupon.payoutOdd=Number(coupon.odd)/refunds.reduce((x,m)=>x*Number(m.matchOdd),1);
+      }else{
+        delete coupon.payoutOdd;
+      }
+    }
   }else{
     coupon.status="Bekliyor";
   }
@@ -3301,6 +3395,7 @@ function siteClass(siteName){
   if(siteName==="DumanBet")return "duman";
   if(siteName==="Yekbet")return "yekbet";
   if(siteName==="Sekabet")return "seka";
+  if(siteName==="Betgit")return "betgit";
   return "site";
 }
 
@@ -3331,7 +3426,7 @@ function calculateStats(list){
 
   list.forEach(coupon=>{
     const amount=Number(coupon.amount)||0;
-    const odd=Number(coupon.odd)||0;
+    const odd=Number(coupon.status==="Kazandı"&&coupon.payoutOdd?coupon.payoutOdd:coupon.odd)||0;
 
     investment+=amount;
 
@@ -3556,7 +3651,7 @@ if(coupon.status==="Bekliyor"){
 }
 
     if(coupon.status==="Kazandı"){
-  collectedAmount+=amount*odd;
+  collectedAmount+=amount*(Number(coupon.payoutOdd)||odd);
 }
     if(coupon.status==="Bozduruldu"){
   collectedAmount+=Number(coupon.cashout)||0;
@@ -3724,6 +3819,7 @@ card.style.setProperty("--site",firarSiteColor(coupon.site));
 const payValue=
   coupon.status==="İptal" ? amount :
   coupon.status==="Bozduruldu" ? (Number(coupon.cashout)||0) :
+  coupon.status==="Kazandı" && coupon.payoutOdd ? amount*coupon.payoutOdd :
   amount*odd;
 const payLabel=
   coupon.status==="Bekliyor" ? "Olası kazanç" :
@@ -3773,7 +3869,8 @@ const siteSelect=document.createElement("select");
   "MaltCasino",
   "DumanBet",
   "Yekbet",
-  "Sekabet"
+  "Sekabet",
+  "Betgit"
 ]
 
 .forEach(name=>{
@@ -3905,6 +4002,7 @@ card.appendChild(matchList);
       : hasScore
         ? match.homeScore+"-"+match.awayScore+(match.extraTime?" (90 dk)":"")
         : result==="Bekliyor" ? "Başlamadı" : result;
+  const rightText=result==="İade" && hasScore ? right+" · İade" : right;
 
   row.innerHTML=
     '<span class="m-dot"></span>'+
@@ -3916,8 +4014,17 @@ card.appendChild(matchList);
     (match.corners
       ? " · Korner "+match.corners.home+"-"+match.corners.away+
         " ("+(match.corners.home+match.corners.away)+")"
-      : "");
-  row.querySelector(".m-right").textContent=right;
+      : "")+
+    (match.shots||match.sot
+      ? " · Şut "+(match.shots?match.shots.home+"-"+match.shots.away:"?")+
+        (match.sot?" (isabetli "+match.sot.home+"-"+match.sot.away+")":"")
+      : /şut/i.test(match.pick||"") && (match.live||match.done)
+        ? " · Şut verisi yok (SofaScore bu maçta vermiyor)"
+        : "")+
+    (/^korner/i.test(match.pick||"") && !match.corners && (match.live||match.done)
+        ? " · Korner verisi yok (SofaScore bu maçta vermiyor)"
+        : "");
+  row.querySelector(".m-right").textContent=rightText;
 
   matchList.appendChild(row);
 });
@@ -4552,6 +4659,8 @@ function readCouponText(text){
   const matches=[];
 
   lines.forEach(line=>{
+        /* Bahis cümlesi maç satırı değildir ("… maçları kazanır.: Evet") */
+        if(/kazanır|kazanacak|gol (olur|atar)|maçları|maçlarda|karşılaşmalar|:\s*(evet|hayır)\s*$/i.test(line))return;
         line.split(/\s+\/\s*|\s*\/\s+|,\s*/).forEach(part=>{
             let m=part.match(/^(.+?)\s+(?:[-–]|vs\.?)\s+(.+)$/i);
       if(!m && (part.match(/[-–]/g)||[]).length===1){
@@ -4619,21 +4728,122 @@ function readCouponText(text){
     });
   });
 
-  /* Alt alta: ev sahibi / deplasman / saat / tarih / seçim (OlaBahis kombine) */
+  /* Alt alta: ev sahibi / deplasman / saat / tarih / seçim (OlaBahis kombine)
+     Canlı maçta saat/tarih yerine skor olur: ev sahibi / deplasman / 0 / 0 */
   lines.forEach((line,i)=>{
-    if(!/^\d{1,2}:\d{2}$/.test(line))return;
-    if(!/^\d{1,2}[./]\d{1,2}[./]\d{4}$/.test(lines[i+1]||""))return;
+    const timeDate=/^\d{1,2}:\d{2}$/.test(line) && /^\d{1,2}[./]\d{1,2}[./]\d{4}$/.test(lines[i+1]||"");
+    const liveScore=/^\d{1,2}$/.test(line) && /^\d{1,2}$/.test(lines[i+1]||"");
+    if(!timeDate && !liveScore)return;
     const home=lines[i-2]||"";
     const away=lines[i-1]||"";
     if(letters(home)<2||letters(away)<2)return;
-    if(/beklemede|kazandı|kaybetti|kombine|iptal/i.test(home+" "+away))return;
+    if(/beklemede|kazandı|kaybetti|kombine|iptal|tutar|oran|kazanç|bahis/i.test(home+" "+away))return;
+    if(/:/.test(home+away))return;
     const name=home+" - "+away;
     if(matches.some(x=>x.name===name))return;
+
+    /* Bet Builder (2) -> oran satırından sonraki 2 satır birlikte oynanır */
+    const builder=(lines[i+2]||"").match(/^bet ?builder\s*\((\d+)\)/i);
+    if(builder){
+      const n=Number(builder[1]);
+      let k=i+3;
+      if(/^\d+([.,]\d+)?$/.test(lines[k]||""))k++;
+      const parts=lines.slice(k,k+n)
+        .map(x=>pasteLinePick(x,home,away)||"")
+        .filter(Boolean);
+      if(parts.length===n){
+        matches.push({name:name,home:home,away:away,blockPick:parts.join(" + ")});
+        return;
+      }
+    }
+
+    if(liveScore && !builder && !/:/.test(lines[i+2]||""))return;
     const pickLine=lines[i+2]||"";
     matches.push({
       name:name,home:home,away:away,
       blockPick:pasteLinePick(pickLine,home,away)||pickLine
     });
+  });
+
+  /* Betgit: "26.12.202615:30:00" / Beklemede / Aston Villa / Leeds Utd / Toplam: Üst (2.5) / 1.81 */
+  {
+    const stacked=[];
+    const status=/^(beklemede|kazandı|kaybetti|iptal|iade|açık|bekliyor|canlı)$/i;
+    lines.forEach((line,i)=>{
+      let k;
+      if(/^\d{1,2}\.\d{1,2}\.\d{4}\s*\d{1,2}:\d{2}(:\d{2})?$/.test(line))k=i+1;
+      else if(/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(line) && /^\d{1,2}:\d{2}(:\d{2})?$/.test(lines[i+1]||""))k=i+2;
+      else return;
+      while(status.test(lines[k]||""))k++;
+      const home=lines[k]||"";
+      k++;
+      if(/^\d{1,3}$/.test(lines[k]||""))k++;      /* canlı skor */
+      const away=lines[k]||"";
+      k++;
+      if(/^\d{1,3}$/.test(lines[k]||""))k++;
+      const pickLine=lines[k]||"";
+      if(letters(home)<2||letters(away)<2)return;
+      if(/[:,]|\s-\s|\svs\s/i.test(home+" | "+away))return;
+      if(!/:/.test(pickLine) && !/\((\d+([.,]\d+)?)\)/.test(pickLine))return;
+      const oddLine=lines[k+1]||"";
+      const matchOdd=/^\d+([.,]\d+)?$/.test(oddLine)?Number(oddLine.replace(",",".")):null;
+      stacked.push({name:home+" - "+away,home:home,away:away,
+        blockPick:pasteLinePick(pickLine,home,away)||undefined,matchOdd:matchOdd});
+    });
+    if(stacked.length){
+      matches.length=0;
+      stacked.forEach(x=>matches.push(x));
+    }
+  }
+
+  /* Bitişik yazılmış kupon: "GalatasarayvsMus Spor FC" / "20:3023.12" / seçim
+     (Bet Builder 2/16 ise oran satırından sonraki 2 satır birlikte oynanır) */
+  {
+    const glued=[];
+    lines.forEach((line,i)=>{
+      const vs=line.match(/^(.+?\S)vs(?=[A-ZÇĞİÖŞÜ0-9])(.+)$/);
+      if(!vs)return;
+      if(!/^\d{1,2}:\d{2}\s*\d{1,2}[./]\d{1,2}/.test(lines[i+1]||""))return;
+      const home=vs[1].trim(), away=vs[2].trim();
+      if(letters(home)<2||letters(away)<2)return;
+      let k=i+2;
+      let pick="";
+      const builder=(lines[k]||"").match(/^bet ?builder\s*(\d+)/i);
+      if(builder){
+        const n=Number(builder[1]);
+        k++;
+        while(k<lines.length && (!lines[k] || /^\d+([.,]\d+)?$/.test(lines[k])))k++;
+        const parts=lines.slice(k,k+n).map(x=>pasteLinePick(x,home,away)||"").filter(Boolean);
+        pick=parts.join(" + ");
+      }else{
+        pick=pasteLinePick(lines[k]||"",home,away)||"";
+      }
+      glued.push({name:home+" - "+away,home:home,away:away,blockPick:pick||undefined});
+    });
+    if(glued.length){
+      matches.length=0;
+      glued.forEach(x=>matches.push(x));
+    }
+  }
+
+  /* Düello: "Fenerbahçe - Sporting CP / HIZLI DÜELLO!" -> iki ayrı maçtaki iki takım */
+  if(/d[üu]ello/i.test(text)){
+    const real=matches.filter(x=>!/d[üu]ello/i.test(x.name||"") && letters(x.away||"")>=2);
+    real.forEach(x=>{x.duel=true;});
+    matches.length=0;
+    real.forEach(x=>matches.push(x));
+  }
+
+  /* "Malatya Yeşilyurt Belediyespor 16.30" -> saat takım adından atılır
+     "FC Porto II" -> "FC Porto B" (SofaScore B takımlarını böyle yazar) */
+  matches.forEach(x=>{
+    const clean=t=>String(t||"").replace(/\s+\d{1,2}[.:]\d{2}$/,"").replace(/\s+II$/," B").trim();
+    if(x.home && x.away){
+      const h=clean(x.home), a=clean(x.away);
+      if((h!==x.home||a!==x.away) && h && a){
+        x.home=h; x.away=a; x.name=h+" - "+a;
+      }
+    }
   });
 
   return {
@@ -4665,16 +4875,24 @@ function pasteWords(name){
 }
 
 function pasteSameTeam(text,team,noAlias){
+  text=String(text||"").trim().replace(/\s+II$/i," B");
   /* Takma ad (örn. Barselona -> Barcelona) bir kez denenir */
   const alias=noAlias ? "" : firarAlias(text);
   if(alias && pasteSameTeam(alias,team,true))return true;
+  if(!noAlias && team && team.name){
+    const aliasB=firarAlias(team.name);
+    if(aliasB && (pasteSameTeam(text,{name:aliasB},true) || (alias && pasteWords(alias).join("")===pasteWords(aliasB).join(""))))return true;
+  }
 
   const a=pasteWords(text);
   if(!a.length||!team)return false;
 
   const names=[team.name,team.shortName,team.nameCode].filter(Boolean);
+  const isReserve=x=>/\s(b|ii)$/i.test(String(x||"").trim()) || /\b(u19|u21|u23|reserves?)\b/i.test(String(x||""));
+  const textReserve=isReserve(text);
 
   return names.some(name=>{
+    if(isReserve(team.name)!==textReserve)return false;
     const b=pasteWords(name);
     if(!b.length)return false;
     if(a.join("")===b.join(""))return true;
@@ -4761,6 +4979,8 @@ async function pasteFindMatch(m){
         const rival=t.side==="home"?e.awayTeam:e.homeTeam;
         if(!mine||mine.id!==team.id)return;
         if(!pasteSameTeam(t.other,rival))return;
+        /* 6 saatten önce başlamış (bitmiş) maçlar kupona ait olamaz */
+        if(e.startTimestamp<now-6*3600)return;
 
         if(!best ||
           Math.abs(e.startTimestamp-now)<
@@ -4789,33 +5009,48 @@ async function pasteFindAll(){
     return;
   }
 
-  for(const m of r.matches){
+  /* Maçlar aynı anda 3'er 3'er aranır; sıra korunur */
+  const lines=r.matches.map(m=>{
     const line=document.createElement("div");
     line.textContent="… "+m.name+" aranıyor";
     box.appendChild(line);
+    return line;
+  });
+  const results=new Array(r.matches.length).fill(null);
+  let next=0;
 
-    try{
-       const e=await pasteFindAny(m);
-      if(token!==pasteToken)return;
+  const worker=async()=>{
+    while(next<r.matches.length){
+      const i=next++;
+      const m=r.matches[i];
+      const line=lines[i];
+      try{
+        const e=await pasteFindAny(m);
+        if(token!==pasteToken)return;
 
-      if(e){
-        const name=e.homeTeam.name+" - "+e.awayTeam.name;
-        const date=new Date(e.startTimestamp*1000)
-          .toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"});
-        line.textContent="✓ "+m.name+"  →  "+name+" ("+date+")";
-        line.style.color="#4ade80";
-        if(e.loose){line.style.color="#facc15";line.textContent+="  ← isim farklı, kontrol edin";}
-      pasteFound.push({sofaId:e.id,name:name,date:date,home:m.home,away:m.away,blockPick:m.blockPick});
-      }else{
-        line.textContent="✗ "+m.name+"  →  SofaScore'da bulunamadı";
+        if(e){
+          const name=e.homeTeam.name+" - "+e.awayTeam.name;
+          const date=new Date(e.startTimestamp*1000)
+            .toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"});
+          line.textContent="✓ "+m.name+"  →  "+name+" ("+date+")";
+          line.style.color="#4ade80";
+          if(e.loose){line.style.color="#facc15";line.textContent+="  ← isim farklı, kontrol edin";}
+          results[i]={sofaId:e.id,name:e.duel?e.homeTeam.name+" ⚔ "+e.awayTeam.name:name,date:date,home:m.home,away:m.away,blockPick:m.blockPick,duel:e.duel||null,duelText:m.duel,matchOdd:m.matchOdd||null};
+        }else{
+          line.textContent="✗ "+m.name+"  →  SofaScore'da bulunamadı";
+          line.style.color="#f87171";
+        }
+      }catch(error){
+        if(token!==pasteToken)return;
+        line.textContent="✗ "+m.name+"  →  SofaScore'a ulaşılamadı (tekrar aramak için SofaScore'da bul)";
         line.style.color="#f87171";
       }
-    }catch(error){
-      if(token!==pasteToken)return;
-      line.textContent="✗ "+m.name+"  →  SofaScore'a ulaşılamadı";
-      line.style.color="#f87171";
+      if(token===pasteToken)pasteFound=results.filter(Boolean);
     }
-  }
+  };
+
+  await Promise.all([worker(),worker(),worker()]);
+  if(token===pasteToken)pasteFound=results.filter(Boolean);
 }
 
 function pasteStartFind(){
@@ -4872,6 +5107,19 @@ $("pasteAdd").onclick=async()=>{
   chosen=[];
 
   pasteFound.forEach(m=>{
+    if(m.duel){
+      if(chosen.some(x=>x.id===m.sofaId))return;
+      chosen.push({
+        id:m.sofaId,
+        sofaId:null,
+        source:"duel",
+        duel:m.duel,
+        name:m.name,
+        pick:pasteSmartPick($("pasteText").value,{home:m.home,away:m.away,duel:true})
+      });
+      added++;
+      return;
+    }
     const id="sofa_"+m.sofaId;
     if(chosen.some(x=>x.id===id))return;
 
@@ -4880,7 +5128,8 @@ $("pasteAdd").onclick=async()=>{
       sofaId:m.sofaId,
       source:"sofascore",
       name:m.name,
-      pick:pasteSmartPick($("pasteText").value,m)
+      pick:pasteSmartPick($("pasteText").value,m),
+      matchOdd:m.matchOdd||null
     });
     added++;
   });
@@ -4943,7 +5192,7 @@ function pastePick(text,m){
     const winners=line
                         .split(/kazanır|[iİ]lk yar|\bwins?\b/i)[0]
             .split(/&|,|\s+ve\s+|\s+and\s+/)
-      .map(x=>x.trim())
+      .map(x=>x.trim().replace(/\s+(maçları(nı)?|karşılaşmaları(nı)?|müsabakaları(nı)?|matches|games)$/i,"").trim())
       .filter(Boolean);
 
             const half=(/[iİ]lk yar/i.test(line) && /önde/i.test(line)) || /first hal(f|ves)/i.test(line);
@@ -4966,6 +5215,7 @@ const pasteAllPicks=[
   "İY 1 / MS 1","İY 1 / MS X","İY 1 / MS 2",
   "İY X / MS 1","İY X / MS X","İY X / MS 2",
   "İY 2 / MS 1","İY 2 / MS X","İY 2 / MS 2",
+  "Her iki yarı 1","Her iki yarı 2",
   "Korner 8.5 Üst","Korner 8.5 Alt",
   "Korner 9.5 Üst","Korner 9.5 Alt"
 ];
@@ -4978,6 +5228,8 @@ function pasteTokens(text){
     .replace(/üstü/g,"üst").replace(/altı(?=\W|$)/g,"alt")
     .replace(/ilk\s*yarı|ilk\s*yari/g," iy ")
     .replace(/ikinci\s*yarı|ikinci\s*yari|second\s*half/g," 2y ")
+    .replace(/(^|[^\d.])2\.?\s*yar[ıi]/g,"$1 2y ")
+    .replace(/(^|[^\d.])1\.?\s*yar[ıi]/g,"$1 iy ")
     .replace(/maç\s*sonucu|maç\s*sonu/g," ms ")
     .replace(/karşılıklı\s*gol\s*(olur|var)/g," kg var ")
     .replace(/karşılıklı\s*gol\s*(olmaz|yok)/g," kg yok ")
@@ -4994,9 +5246,51 @@ function pasteTokens(text){
 }
 
 function pasteSmartPick(text,m){
+  if(m && m.duel){
+    const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const hit=lines.find(x=>!/[-–]|\//.test(x) && (pasteSameTeam(x,{name:m.home})||pasteSameTeam(x,{name:m.away})));
+    if(hit)return "Düello: "+(pasteSameTeam(hit,{name:m.home})?m.home:m.away);
+    return "Düello: "+m.home;
+  }
   const combo=pasteComboPick(text,m);
   if(combo)return combo;
-  return firarCanonPick(pasteSmartPickRaw(text,m),m&&m.home,m&&m.away);
+
+  /* "Her iki yarısında ev sahibi önde bitirir" */
+  const both=String(text||"").replace(/İ/g,"i").toLowerCase().split(/\r?\n/)
+    .find(x=>/her iki yar/.test(x) && /(önde|kazan)/.test(x));
+  if(both){
+    if(/ev sahibi/.test(both))return "Her iki yarı 1";
+    if(/deplasman/.test(both))return "Her iki yarı 2";
+  }
+
+  const raw=pasteSmartPickRaw(text,m);
+
+  /* "Tüm maçlar Her İki Takım da Gol Atar: Hayır" -> KG Yok */
+  const kgLine=String(text||"").replace(/İ/g,"i").toLowerCase().split(/\r?\n/)
+    .find(x=>/(her iki takım|iki takım da gol|karşılıklı gol|both teams to score)/.test(x) && /(müsabaka|maç|karşılaşma|tüm|all)/.test(x));
+  if(kgLine){
+    if(/\b(hayır|yok|no)\b/.test(kgLine))return "KG Yok";
+    if(/\b(evet|var|yes)\b/.test(kgLine) || /gol atar/.test(kgLine))return "KG Var";
+  }
+
+  /* "En Az 6 Sayı Farkla Kazanır" -> "MS 2 (6+ fark)" */
+  const margin=String(text||"").replace(/İ/g,"i").toLowerCase()
+    .match(/en az (\d+)\s*(sayı|gol|puan)?\s*fark(la|ı)?\s*kazan/);
+  if(margin && /^MS [12]$/.test(raw))return raw+" ("+margin[1]+"+ fark)";
+
+  if(raw==="MS 1"){
+    /* Listede olmayan gol çizgileri: "Tüm karşılaşmalarda 1. yarı 0.5 üst gol olur" */
+    const line=String(text||"").split(/\r?\n/).find(x=>/(müsabaka|maç|karşılaşma)lar(da|ın)|tüm maçlar|all (matches|games)|each (match|game)|every (match|game)/i.test(x) && /\d[.,]5/.test(x) && !/kazan|win/i.test(x));
+    if(line){
+      const t=pasteTokens(line).join(" ");
+      const g=t.replace(/\bover\b/g,"ust").replace(/\bunder\b/g,"alt").match(/(?:\b(iy|2y)\b.*?)?(\d+)\.5\s*(ust|alt)/);
+      if(g && !/korner|kart|sayi/.test(t)){
+        const pre=g[1]==="iy"?"İY ":g[1]==="2y"?"2Y ":"";
+        return pre+g[2]+".5 "+(g[3]==="ust"?"Üst":"Alt");
+      }
+    }
+  }
+  return firarCanonPick(raw,m&&m.home,m&&m.away);
 }
 
 /* "Al Hilal & Benfica Kazanır ve Karşılaşmalarda 3.5 Üst Gol Olur"
@@ -5092,7 +5386,7 @@ async function pasteFindLoose(m){
       const near=events.filter(e=>{
         const mine=t.side==="home"?e.homeTeam:e.awayTeam;
         return mine && mine.id===team.id &&
-          Math.abs(e.startTimestamp-now)<48*3600;
+          e.startTimestamp>now-6*3600 && e.startTimestamp<now+48*3600;
       });
 
       if(near.length===1){
@@ -5148,7 +5442,8 @@ function firarSiteColor(name){
     "HızlıCasino":"#3b82f6","MegaBahis":"#19c37d","OdeonBet":"#f59e0b",
     "PusulaBet":"#a855f7","EgeBet":"#14b8a6","RoboBet":"#ef4444",
     "PinBahis":"#86efac","OlaBahis":"#c084fc","MaltCasino":"#f97316",
-    "DumanBet":"#84cc16","Yekbet":"#60a5fa","Sekabet":"#f43f5e"
+    "DumanBet":"#84cc16","Yekbet":"#60a5fa","Sekabet":"#f43f5e",
+    "Betgit":"#eab308"
   };
   return colors[name]||"#60a5fa";
 }
@@ -5214,7 +5509,8 @@ function pasteDetectSite(text){
     ["EgeBet","egebet"],["RoboBet","robobet"],
     ["PinBahis","pinbahis"],["OlaBahis","olabahis"],
     ["MaltCasino","maltcasino"],["DumanBet","dumanbet"],
-    ["Yekbet","yekbet"],["Sekabet","sekabet"]
+    ["Yekbet","yekbet"],["Sekabet","sekabet"],
+    ["Betgit","betgit"]
   ];
 
   for(const [site,key] of sites){
@@ -5227,6 +5523,11 @@ function pasteDetectSite(text){
 
   if(low.includes("bahis bozdur")||low.includes("bahis oynanma")){
     return "PusulaBet";
+  }
+
+  /* Betgit: "BAHİS MİKTARI" ve "Muh. Kazanç" */
+  if(/muh\.\s*kazanç/.test(low) && low.includes("bahis miktari")){
+    return "Betgit";
   }
 
   return "";
@@ -5353,6 +5654,60 @@ $("backupFile").onchange=async()=>{
 
 updateBackupInfo();
 
+/* Firebase'deki kopyadan geri yükleme: sadece panelde olmayan kuponlar eklenir, hiçbir şey silinmez */
+if(firarCloudReady() && !FIRAR_VIEWER){
+  $("backupCloudButton").hidden=false;
+}
+$("backupCloudButton").onclick=async()=>{
+  const button=$("backupCloudButton");
+  button.disabled=true;
+  button.textContent="Buluttan okunuyor…";
+  try{
+    const response=await fetch(firarDbUrl("panel/coupons"),{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const data=await response.json()||{};
+    const list=Object.entries(data)
+      .filter(([,c])=>c && typeof c==="object")
+      .map(([uid,c])=>Object.assign({},c,{
+        uid:uid,
+        matches:Array.isArray(c.matches)?c.matches.filter(Boolean):Object.values(c.matches||{})
+      }));
+
+    if(!list.length){
+      alert("Bulutta kayıtlı kupon bulunamadı.");
+      return;
+    }
+
+    const haveUid=new Set(coupons.map(c=>c.uid).filter(Boolean));
+    const haveKey=new Set(coupons.map(firarCouponKey));
+    const fresh=list.filter(c=>!haveUid.has(c.uid) && !haveKey.has(firarCouponKey(c)));
+
+    if(!fresh.length){
+      alert("Buluttaki "+list.length+" kuponun hepsi zaten panelde var. Hiçbir şey değişmedi.");
+      return;
+    }
+
+    const ok=confirm(
+      "Bulutta "+list.length+" kupon var. Bunlardan "+fresh.length+
+      " tanesi bu panelde yok.\n\nBu "+fresh.length+
+      " kupon eklensin mi? Paneldeki mevcut kuponlar silinmez.\n"+
+      "(Not: kuponlara yazdığın kişisel notlar bulutta tutulmadığı için geri gelmez.)"
+    );
+    if(!ok)return;
+
+    coupons.push(...fresh);
+    localStorage.setItem("firar_coupons",JSON.stringify(coupons));
+    render();
+    updateBackupInfo();
+    alert(fresh.length+" kupon buluttan geri yüklendi.");
+  }catch(error){
+    alert("Buluta ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.");
+  }finally{
+    button.disabled=false;
+    button.textContent="☁️ Buluttan geri yükle";
+  }
+};
+
 /* ===== Toplam oran (eski oran üstü çizili olabilir) ===== */
 function pasteTotalOdd(lines){
   for(let i=0;i<lines.length;i++){
@@ -5445,7 +5800,7 @@ function pasteBlockPick(pick,market,home,away){
   }
 
   /* Karşılıklı gol */
-  if(/karşılıklı|both teams|\bkg\b/.test(mk)){
+  if(/karşılıklı|both teams|\bkg\b|iki takım da gol|her iki takım/.test(mk)){
     if(/evet|var|yes/.test(pk))return "KG Var";
     if(/hayır|yok|no/.test(pk))return "KG Yok";
     return "";
@@ -5481,6 +5836,7 @@ function pasteBlockPick(pick,market,home,away){
 
 /* Maçı bul; takım adı birden fazla şekilde bölünebiliyorsa hepsini dene */
 async function pasteFindAny(m){
+  if(m && m.duel)return firarFindDuel(m);
   const list=[m,...(m.alts||[]).slice(1).map(a=>Object.assign({},m,a))];
 
   for(const c of list){
@@ -5522,6 +5878,12 @@ function pasteLinePick(line,home,away){
   const first=String(line||"").split(":")[0].trim();
 
   if(num!=null && dir){
+    if(/şut|shot/.test(low)){
+      const kind=/isabetli|on target/.test(low)?"isabetli şut":"şut";
+      const team=/takım 1|ev sahibi|home/.test(low)?"Ev sahibi takım ":/takım 2|deplasman|away/.test(low)?"Deplasman takım ":"";
+      const label=team ? team+kind : (kind==="şut"?"Şut":"İsabetli şut");
+      return label+" "+num+".5 "+dir;
+    }
     if(/korner|köşe|corner/.test(low))return "Korner "+num+".5 "+dir;
     if(/sayı|points/.test(low))return "Toplam Sayı "+num+".5 "+dir;
     if(/takım 1|ev sahibi|home/.test(low)||pasteSameTeam(first,{name:home}))return "Ev sahibi takım "+num+".5 "+dir;
@@ -5529,6 +5891,12 @@ function pasteLinePick(line,home,away){
     if(/1\. ?yar|ilk yar|first half/.test(low))return "İY "+num+".5 "+dir;
     if(/2\. ?yar|ikinci yar|second half/.test(low))return "2Y "+num+".5 "+dir;
     return num+".5 "+dir;
+  }
+
+  /* Tam sayı (Asya) çizgisi: "Toplam: Üst (2)" -> "2 Üst" (tam 2 golde iade) */
+  const whole=(low.match(/\((\d+)\)/)||[])[1];
+  if(whole!=null && dir && /toplam|total|gol|goals/.test(low) && !/korner|corner|sayı|kart/.test(low)){
+    return whole+" "+dir;
   }
 
   const cut=String(line||"").lastIndexOf(":");
@@ -5539,6 +5907,28 @@ function pasteLinePick(line,home,away){
 }
 
 /* SofaScore istatistiğinden korner sayısı (normal süre: 1. yarı + 2. yarı) */
+/* Genel istatistik okuyucu (şut, isabetli şut...) */
+function firarStat(data,key,nameRe){
+  const list=(data && data.statistics)||[];
+  const read=period=>{
+    const block=list.find(s=>String(s.period||"").toUpperCase()===period);
+    if(!block)return null;
+    for(const group of block.groups||[]){
+      for(const item of group.statisticsItems||[]){
+        if(item.key===key || nameRe.test(String(item.name||"").trim())){
+          const h=Number(item.homeValue ?? parseInt(item.home,10));
+          const a=Number(item.awayValue ?? parseInt(item.away,10));
+          if(Number.isFinite(h)&&Number.isFinite(a))return {home:h,away:a};
+        }
+      }
+    }
+    return null;
+  };
+  const first=read("1ST"), second=read("2ND");
+  if(first && second)return {home:first.home+second.home,away:first.away+second.away};
+  return read("ALL");
+}
+
 function firarCorners(data){
   const list=(data && data.statistics)||[];
 
@@ -5579,6 +5969,7 @@ function firarPickList(){
     "İY 1 / MS 1","İY 1 / MS X","İY 1 / MS 2",
     "İY X / MS 1","İY X / MS X","İY X / MS 2",
     "İY 2 / MS 1","İY 2 / MS X","İY 2 / MS 2",
+    "Her iki yarı 1","Her iki yarı 2",
     "2Y 0.5 Üst","2Y 0.5 Alt","2Y 1.5 Üst","2Y 1.5 Alt","2Y 2.5 Üst","2Y 2.5 Alt",
     "Korner 8.5 Üst","Korner 8.5 Alt","Korner 9.5 Üst","Korner 9.5 Alt",
     "Korner 10.5 Üst","Korner 10.5 Alt","Korner 11.5 Üst","Korner 11.5 Alt"
@@ -5625,6 +6016,22 @@ function firarAlias(name){
     "barselona":"Barcelona",
     "kopenhag":"Copenhagen",
     "sporting lizbon":"Sporting CP",
+    "sporting l":"Sporting CP",
+    "al ahli jeddah":"Al-Ahli",
+    "al ahli cidde":"Al-Ahli",
+    "al ahli saudi":"Al-Ahli",
+    "al nassr riyadh":"Al-Nassr",
+    "al nassr riyad":"Al-Nassr",
+    "al nasr riyadh":"Al-Nassr",
+    "al nasr riyad":"Al-Nassr",
+    "al nasr":"Al-Nassr",
+    "al hilal riyadh":"Al-Hilal",
+    "al hilal riyad":"Al-Hilal",
+    "al ittihad jeddah":"Al-Ittihad",
+    "al ittihad cidde":"Al-Ittihad",
+    "al shabab riyadh":"Al-Shabab",
+    "al shabab riyad":"Al-Shabab",
+    "sporting lisbon":"Sporting CP",
     "benfika":"Benfica",
     "olympiakos":"Olympiacos",
     "kizilyildiz belgrad":"Crvena Zvezda",
@@ -5649,7 +6056,11 @@ function firarAlias(name){
     "celta vigo":"Celta Vigo",
     "munih":"München"
   };
-  return names[key]||"";
+  if(names[key])return names[key];
+  /* B takımı: "sporting l b" -> "Sporting CP B" */
+  const reserve=key.match(/^(.*) b$/);
+  if(reserve && names[reserve[1]])return names[reserve[1]]+" B";
+  return "";
 }
 
 /* ===== Kupon filtresi ===== */
@@ -5919,7 +6330,7 @@ function firarEventText(ev){
     };
   }
   if(ev.type==="cwin"){
-    return {icon:"🎉",tone:"cwin",title:"Kupon kazandı!",body:(c.site||"")+" · "+(amount*odd).toFixed(2)+" TL"};
+    return {icon:"🎉",tone:"cwin",title:"Kupon kazandı!",body:(c.site||"")+" · "+(amount*(Number(c.payoutOdd)||odd)).toFixed(2)+" TL"};
   }
   return {icon:"💔",tone:"close",title:"Kupon yattı",body:(c.site||"")+" · "+amount.toFixed(2)+" TL"};
 }
@@ -6749,6 +7160,139 @@ if(FIRAR_VIEWER){
   firarScheduleSync();
 }
 
+
+/* ===================== Düello (iki ayrı maçtaki iki takımın golleri) ===================== */
+/* Örn. "Fenerbahçe - Sporting CP / HIZLI DÜELLO!" : Fenerbahçe kendi maçında,
+   Sporting kendi maçında kaç gol atar; seçilen takım daha çok atarsa kazanır.
+   Eşitlikte kupon kaybeder. */
+
+function firarDuelSide(pick,duel){
+  const t=String(pick||"").replace(/^düello:\s*/i,"").trim();
+  if(!duel)return "";
+  if(pasteSameTeam(t,{name:duel.a.name})||pasteSameTeam(t,{name:duel.a.query||""}))return "a";
+  if(pasteSameTeam(t,{name:duel.b.name})||pasteSameTeam(t,{name:duel.b.query||""}))return "b";
+  return "";
+}
+
+/* Takımın şu ana en yakın (canlı ya da yaklaşan) maçı */
+async function firarDuelTeamEvent(name){
+  const now=Date.now()/1000;
+  const teams=await pasteSearchTeams(name);
+  for(const team of teams){
+    if(!pasteSameTeam(name,team) && teams.length>1)continue;
+    const events=await pasteTeamEvents(team.id);
+    let best=null;
+    events.forEach(e=>{
+      if(!e||!e.startTimestamp)return;
+      if(e.startTimestamp<now-5*3600 || e.startTimestamp>now+48*3600)return;
+      if(!best || Math.abs(e.startTimestamp-now)<Math.abs(best.startTimestamp-now))best=e;
+    });
+    if(best){
+      const side=best.homeTeam&&best.homeTeam.id===team.id ? "home" : "away";
+      return {team:team,event:best,side:side};
+    }
+  }
+  return null;
+}
+
+async function firarFindDuel(m){
+  const A=await firarDuelTeamEvent(m.home);
+  const B=await firarDuelTeamEvent(m.away);
+  if(!A||!B)return null;
+  return {
+    id:"duel_"+A.event.id+"_"+B.event.id,
+    homeTeam:{name:A.team.name},
+    awayTeam:{name:B.team.name},
+    startTimestamp:Math.min(A.event.startTimestamp,B.event.startTimestamp),
+    duel:{
+      a:{name:A.team.name,query:m.home,sofaId:A.event.id,side:A.side},
+      b:{name:B.team.name,query:m.away,sofaId:B.event.id,side:B.side}
+    }
+  };
+}
+
+function firarDuelLegText(e,side){
+  const st=e.status||{};
+  if(st.type==="finished")return "bitti";
+  if(st.type==="inprogress"){
+    const d=String(st.description||"");
+    if(/halftime/i.test(d))return "devre arası";
+    if(/1st half/i.test(d))return "1. yarı";
+    if(/2nd half/i.test(d))return "2. yarı";
+    return "oynanıyor";
+  }
+  if(e.startTimestamp){
+    return new Date(e.startTimestamp*1000).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  }
+  return "";
+}
+
+async function firarCheckDuel(match,eventCache){
+  const duel=match.duel;
+  if(!duel||!duel.a||!duel.b)return;
+
+  const load=id=>{
+    if(!eventCache[id]){
+      eventCache[id]=fetch("https://www.sofascore.com/api/v1/event/"+encodeURIComponent(id))
+        .then(r=>r.json());
+    }
+    return eventCache[id];
+  };
+
+  const [da,db]=await Promise.all([load(duel.a.sofaId),load(duel.b.sofaId)]);
+  const ea=da&&da.event, eb=db&&db.event;
+  if(!ea||!eb)return;
+
+  const goals=(e,side)=>{
+    const sc=(side==="home"?e.homeScore:e.awayScore)||{};
+    const fin=e.status&&e.status.type==="finished";
+    const v=fin && sc.normaltime!=null ? sc.normaltime : sc.current;
+    return Number.isFinite(Number(v)) ? Number(v) : null;
+  };
+  const started=e=>e.status && e.status.type!=="notstarted";
+  const finished=e=>e.status && (e.status.type==="finished");
+  const live=e=>e.status && e.status.type==="inprogress";
+
+  const ga=started(ea)?(goals(ea,duel.a.side)||0):null;
+  const gb=started(eb)?(goals(eb,duel.b.side)||0):null;
+
+  match.sport="football";
+  match.live=live(ea)||live(eb);
+  if(ga!=null||gb!=null){
+    match.homeScore=ga||0;
+    match.awayScore=gb||0;
+    match.liveScore=(ga||0)+"-"+(gb||0);
+  }
+  match.liveText=firarDuelLegText(ea)+" / "+firarDuelLegText(eb);
+
+  const side=firarDuelSide(match.pick,duel);
+  if(!side){
+    match.result="Kontrol edilemiyor";
+    return;
+  }
+  const mine=side==="a"?ga:gb, theirs=side==="a"?gb:ga;
+  const mineDone=side==="a"?finished(ea):finished(eb);
+  const theirsDone=side==="a"?finished(eb):finished(ea);
+
+  if(mineDone && theirsDone){
+    match.result=mine>theirs?"Kazandı":"Kaybetti";
+    match.done=true;
+    match.live=false;
+    match.liveText="";
+    return;
+  }
+  /* Erken sonuç: biten takım artık gol atamaz */
+  if(mineDone && theirs!=null && theirs>mine){
+    match.result="Kaybetti";
+    return;
+  }
+  if(theirsDone && mine!=null && mine>theirs){
+    match.result="Kazandı";
+    return;
+  }
+  match.result="Bekliyor";
+}
+
 /* ===================== Telegram botu ===================== */
 /* Bilgisayardaki panel botun mesajlarını okur: kupon metni gelirse kuponu ekler,
    bildirimleri de bota gönderir. Anahtar sadece bu bilgisayarda saklanır. */
@@ -6870,12 +7414,20 @@ async function firarTgCoupon(text){
     let e=null;
     try{e=await pasteFindAny(m);}catch(error){}
     if(e){
-      matches.push({
+      matches.push(e.duel ? {
+        id:e.id,
+        sofaId:null,
+        source:"duel",
+        duel:e.duel,
+        name:e.homeTeam.name+" ⚔ "+e.awayTeam.name,
+        pick:pick
+      } : {
         id:"sofa_"+e.id,
         sofaId:e.id,
         source:"sofascore",
         name:e.homeTeam.name+" - "+e.awayTeam.name,
-        pick:pick
+        pick:pick,
+        matchOdd:m.matchOdd||null
       });
       notes.push(e.loose?"loose":"ok");
     }else{
