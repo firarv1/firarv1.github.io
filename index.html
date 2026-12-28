@@ -5281,7 +5281,7 @@ function pasteSmartPick(text,m){
 
   if(raw==="MS 1"){
     /* Listede olmayan gol çizgileri: "Tüm karşılaşmalarda 1. yarı 0.5 üst gol olur" */
-    const line=String(text||"").split(/\r?\n/).find(x=>/(müsabaka|maç|karşılaşma)lar(da|ın)|tüm maçlar|all (matches|games)|each (match|game)|every (match|game)/i.test(x) && /\d[.,]5/.test(x) && !/kazan|win/i.test(x));
+    const line=String(text||"").split(/\r?\n/).find(x=>/(müsabaka|maç|karşılaşma)lar(da|ın)|tüm (maçlar|karşılaşmalar|müsabakalar)|all (matches|games)|each (match|game)|every (match|game)/i.test(x) && /\d[.,]5/.test(x) && !/kazan|win/i.test(x));
     if(line){
       const t=pasteTokens(line).join(" ");
       const g=t.replace(/\bover\b/g,"ust").replace(/\bunder\b/g,"alt").match(/(?:\b(iy|2y)\b.*?)?(\d+)\.5\s*(ust|alt)/);
@@ -5323,7 +5323,7 @@ function pasteSmartPickRaw(text,m){
   if(/ev sahib\S*( takım\S*)? kazanır/.test(sideText))return "MS 1";
   const line=String(text||"")
     .split(/\r?\n/)
-           .find(x=>/müsabakalar(da|ın)|maçlar(da|ın)|karşılaşmalar(da|ın)|tüm maçlar|tüm takımlar/i.test(x));
+           .find(x=>/müsabakalar(da|ın)|maçlar(da|ın)|karşılaşmalar(da|ın)|tüm (maçlar|karşılaşmalar|müsabakalar)|tüm takımlar/i.test(x));
   if(line){
     const lineLow=line.replace(/İ/g,"i").toLowerCase();
     const points=
