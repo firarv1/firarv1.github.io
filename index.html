@@ -4979,8 +4979,9 @@ async function pasteFindMatch(m){
         const rival=t.side==="home"?e.awayTeam:e.homeTeam;
         if(!mine||mine.id!==team.id)return;
         if(!pasteSameTeam(t.other,rival))return;
-        /* 6 saatten önce başlamış (bitmiş) maçlar kupona ait olamaz */
-        if(e.startTimestamp<now-6*3600)return;
+        /* 20 saatten önce başlamış maçlar kupona ait olamaz
+           (gece oynanan NBA maçları sabah eklenebilsin diye 20 saat) */
+        if(e.startTimestamp<now-20*3600)return;
 
         if(!best ||
           Math.abs(e.startTimestamp-now)<
@@ -5386,7 +5387,7 @@ async function pasteFindLoose(m){
       const near=events.filter(e=>{
         const mine=t.side==="home"?e.homeTeam:e.awayTeam;
         return mine && mine.id===team.id &&
-          e.startTimestamp>now-6*3600 && e.startTimestamp<now+48*3600;
+          e.startTimestamp>now-20*3600 && e.startTimestamp<now+48*3600;
       });
 
       if(near.length===1){
