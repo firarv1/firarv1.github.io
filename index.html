@@ -2171,6 +2171,10 @@ body.viewer .coupon-tools{display:none !important}
   color:var(--text);font-size:14px;font-weight:600}
 .filter-alert button{width:auto !important;margin:0 !important;padding:6px 12px !important;border-radius:999px !important;
   background:var(--clay) !important;color:#1c1b19 !important;font-weight:700 !important;border:0 !important}
+/* Okunamayan seçim uyarısı */
+.item-uncertain{outline:2px solid #e0a03c;outline-offset:2px;border-radius:10px}
+.pick-warn{margin-top:6px;color:#f0c27a;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick-warn .pick-ok{width:auto !important;margin:0 !important;padding:4px 10px !important;font-size:12px !important}
 /* Telefon görünümü */
 @media(max-width:700px){
   body{padding:0 10px}
@@ -2646,7 +2650,20 @@ function drawChosen(){
       manual.style.display="inline-block";
     }
 
+    const warn=document.createElement("div");
+    warn.className="pick-warn";
+    warn.textContent="⚠️ Bahis metinden okunamadı, MS 1 yazıldı. Doğru seçimi seç.";
+    if(!match.uncertain)warn.style.display="none";
+    const okBtn=document.createElement("button");
+    okBtn.type="button";
+    okBtn.className="pick-ok";
+    okBtn.textContent="MS 1 doğru";
+    okBtn.onclick=()=>{match.uncertain=false;warn.style.display="none";};
+    warn.appendChild(okBtn);
+
     select.onchange=function(){
+      match.uncertain=false;
+      warn.style.display="none";
       if(this.value==="Manuel seçim"){
         manual.style.display="inline-block";
         match.pick=manual.value.trim();
@@ -2671,6 +2688,8 @@ function drawChosen(){
     row.appendChild(select);
     row.appendChild(manual);
     row.appendChild(remove);
+    row.appendChild(warn);
+    if(match.uncertain)row.classList.add("item-uncertain");
     area.appendChild(row);
   });
 }
@@ -2689,6 +2708,12 @@ $("saveCoupon").onclick=()=>{
 
   if(!chosen.length)return alert("En az bir maç ekleyin.");
   if(!amount||!odd)return alert("Tutar ve toplam oran girin.");
+  const unsure=chosen.filter(m=>m.uncertain);
+  if(unsure.length && !confirm(
+    unsure.length+" maçın bahsi metinden okunamadı ve MS 1 yazıldı:\n\n"+
+    unsure.map(m=>"• "+m.name).join("\n")+
+    "\n\nBunlar gerçekten MS 1 mi? Değilse İptal'e basıp seçimleri düzelt."
+  ))return;
   if(!$("site").value){
     $("site").classList.add("need-site");
     $("site").focus();
@@ -5124,12 +5149,14 @@ $("pasteAdd").onclick=async()=>{
     const id="sofa_"+m.sofaId;
     if(chosen.some(x=>x.id===id))return;
 
+    const pick=pasteSmartPick($("pasteText").value,m);
     chosen.push({
       id:id,
       sofaId:m.sofaId,
       source:"sofascore",
       name:m.name,
-      pick:pasteSmartPick($("pasteText").value,m),
+      pick:pick,
+      uncertain:pastePickUncertain($("pasteText").value,m,pick),
       matchOdd:m.matchOdd||null
     });
     added++;
@@ -5244,6 +5271,15 @@ function pasteTokens(text){
     .split(" ")
     .map(w=>w.replace(/^\.+|\.+$/g,""))
     .filter(w=>w && w!=="takim");
+}
+
+/* Seçim gerçekten metinden mi okundu, yoksa okunamayıp varsayılan MS 1 mi konuldu? */
+function pastePickUncertain(text,m,pick){
+  if(pick!=="MS 1")return false;
+  if(m && m.blockPick)return false;
+  const low=String(text||"").replace(/İ/g,"i").toLowerCase();
+  if(/kazanır|kazanacak|\bwins?\b|\bms\s*1\b|maç sonucu|mac sonucu|1x2|sonuç\s*:?\s*1|match result|full time result/.test(low))return false;
+  return true;
 }
 
 function pasteSmartPick(text,m){
@@ -7409,11 +7445,13 @@ async function firarTgCoupon(text){
 
   const matches=[];
   const notes=[];
+  const unsure=[];
   for(let i=0;i<r.matches.length;i++){
     const m=r.matches[i];
     const pick=pasteSmartPick(text,m);
     let e=null;
     try{e=await pasteFindAny(m);}catch(error){}
+    if(pastePickUncertain(text,m,pick))unsure.push(i);
     if(e){
       matches.push(e.duel ? {
         id:e.id,
@@ -7459,12 +7497,31 @@ async function firarTgCoupon(text){
     return;
   }
 
+  if(unsure.length){
+    const pid=Date.now().toString(36);
+    const pending=firarTgPending();
+    pending[pid]={coupon:coupon,notes:notes,time:Date.now()};
+    firarTgSavePending(pending);
+    await firarTgSend(
+      "⚠️ Bahsi okuyamadım, şimdilik MS 1 yazdım:\n"+
+      unsure.map(i=>"• "+coupon.matches[i].name).join("\n")+
+      "\n\n"+firarTgSummary(coupon,notes)+
+      "\n\nSeçimler gerçekten MS 1 mi? Değilse İptal'e bas, kuponu panelden ekle ya da metni bana buraya at (Claude'a gönder, okuyucuyu düzeltsin).",
+      {reply_markup:{inline_keyboard:[[{text:"✅ Evet, MS 1 doğru",callback_data:"c|"+pid},{text:"✖ İptal",callback_data:"x|"+pid}]]}}
+    );
+    return;
+  }
+
   if(coupon.site){
     firarTgSaveCoupon(coupon);
     await firarTgSend("✅ Kupon eklendi\n"+firarTgSummary(coupon,notes));
     return;
   }
 
+  await firarTgAskSite(coupon,notes,null);
+}
+
+async function firarTgAskSite(coupon,notes,editMsg){
   /* Site tanınmadı: düğmelerle sor */
   const pid=Date.now().toString(36);
   const pending=firarTgPending();
@@ -7480,7 +7537,12 @@ async function firarTgCoupon(text){
   }
   rows.push([{text:"✖ İptal",callback_data:"x|"+pid}]);
 
-  await firarTgSend("🧾 Kupon okundu\n"+firarTgSummary(coupon,notes)+"\n\nHangi sitede oynadın?",{reply_markup:{inline_keyboard:rows}});
+  const text="🧾 Kupon okundu\n"+firarTgSummary(coupon,notes)+"\n\nHangi sitede oynadın?";
+  if(editMsg){
+    await firarTgApi("editMessageText",{chat_id:editMsg.chat.id,message_id:editMsg.message_id,text:text,reply_markup:{inline_keyboard:rows}}).catch(()=>{});
+  }else{
+    await firarTgSend(text,{reply_markup:{inline_keyboard:rows}});
+  }
 }
 
 async function firarTgFinishPending(pid,site,callback){
@@ -7545,6 +7607,21 @@ async function firarTgHandle(update){
       if(site)await firarTgFinishPending(parts[1],site,cb);
     }else if(parts[0]==="x"){
       await firarTgFinishPending(parts[1],null,cb);
+    }else if(parts[0]==="c"){
+      const pending=firarTgPending();
+      const item=pending[parts[1]];
+      if(!item){
+        await firarTgApi("answerCallbackQuery",{callback_query_id:cb.id,text:"Bu kupon zaten işlendi"}).catch(()=>{});
+        return;
+      }
+      await firarTgApi("answerCallbackQuery",{callback_query_id:cb.id,text:"Tamam"}).catch(()=>{});
+      if(item.coupon.site){
+        await firarTgFinishPending(parts[1],item.coupon.site,cb);
+      }else{
+        delete pending[parts[1]];
+        firarTgSavePending(pending);
+        await firarTgAskSite(item.coupon,item.notes,cb.message);
+      }
     }
     return;
   }
