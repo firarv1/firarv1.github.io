@@ -7424,10 +7424,12 @@ function firarTgSaveCoupon(coupon){
   setTimeout(()=>{checkResults();},500);
 }
 
-function firarTgIsDuplicate(coupon){
+function firarTgIsDuplicate(coupon,site){
+  /* site verilirse sadece aynı sitedeki kopya sayılır */
   const ids=coupon.matches.map(m=>m.sofaId||m.name).sort().join("|");
-  return coupons.some(c=>
+  return coupons.find(c=>
     c.day===coupon.day &&
+    (!site || c.site===site) &&
     Number(c.amount)===Number(coupon.amount) &&
     Number(c.odd)===Number(coupon.odd) &&
     (c.matches||[]).map(m=>m.sofaId||m.name).sort().join("|")===ids
@@ -7492,8 +7494,16 @@ async function firarTgCoupon(text){
     date:new Date().toLocaleString("tr-TR")
   };
 
-  if(firarTgIsDuplicate(coupon)){
-    await firarTgSend("ℹ️ Bu kupon zaten panelde kayıtlı, tekrar eklemedim.");
+  /* Aynı kupon başka sitede de oynanmış olabilir: kaydetmeden önce site sorulur */
+  if(coupon.site && firarTgIsDuplicate(coupon,coupon.site)){
+    await firarTgSend("ℹ️ Bu kupon "+coupon.site+" için zaten panelde kayıtlı, tekrar eklemedim.");
+    return;
+  }
+  const dup=coupon.site?null:firarTgIsDuplicate(coupon);
+  if(dup){
+    await firarTgAskSite(coupon,notes,null,
+      "ℹ️ Bu kupon "+([...new Set(firarTgSites().filter(x=>firarTgIsDuplicate(coupon,x)))].join(", ")||dup.site||"bir site")+" için zaten kayıtlı.\n"+
+      "Aynı kuponu başka bir sitede de oynadıysan o siteyi seç. Yanlışlıkla iki kez gönderdiysen İptal'e bas.");
     return;
   }
 
@@ -7521,7 +7531,7 @@ async function firarTgCoupon(text){
   await firarTgAskSite(coupon,notes,null);
 }
 
-async function firarTgAskSite(coupon,notes,editMsg){
+async function firarTgAskSite(coupon,notes,editMsg,header){
   /* Site tanınmadı: düğmelerle sor */
   const pid=Date.now().toString(36);
   const pending=firarTgPending();
@@ -7537,7 +7547,7 @@ async function firarTgAskSite(coupon,notes,editMsg){
   }
   rows.push([{text:"✖ İptal",callback_data:"x|"+pid}]);
 
-  const text="🧾 Kupon okundu\n"+firarTgSummary(coupon,notes)+"\n\nHangi sitede oynadın?";
+  const text=(header?header+"\n\n":"🧾 Kupon okundu\n")+firarTgSummary(coupon,notes)+"\n\nHangi sitede oynadın?";
   if(editMsg){
     await firarTgApi("editMessageText",{chat_id:editMsg.chat.id,message_id:editMsg.message_id,text:text,reply_markup:{inline_keyboard:rows}}).catch(()=>{});
   }else{
@@ -7564,6 +7574,13 @@ async function firarTgFinishPending(pid,site,callback){
   }
 
   item.coupon.site=site;
+  if(firarTgIsDuplicate(item.coupon,site)){
+    if(callback){
+      await firarTgApi("answerCallbackQuery",{callback_query_id:callback.id,text:"Zaten kayıtlı"}).catch(()=>{});
+      await firarTgApi("editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"ℹ️ Bu kupon "+site+" için zaten kayıtlı, tekrar eklemedim."}).catch(()=>{});
+    }
+    return true;
+  }
   firarTgSaveCoupon(item.coupon);
   const text="✅ Kupon eklendi\n"+firarTgSummary(item.coupon,item.notes);
   if(callback){
