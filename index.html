@@ -5317,13 +5317,16 @@ function pasteSmartPick(text,m){
 
   if(raw==="MS 1"){
     /* Listede olmayan gol çizgileri: "Tüm karşılaşmalarda 1. yarı 0.5 üst gol olur" */
-    const line=String(text||"").split(/\r?\n/).find(x=>/(müsabaka|maç|karşılaşma)lar(da|ın)|tüm (maçlar|karşılaşmalar|müsabakalar)|all (matches|games)|each (match|game)|every (match|game)/i.test(x) && /\d[.,]5/.test(x) && !/kazan|win/i.test(x));
+    const line=String(text||"").split(/\r?\n/).find(x=>/(müsabaka|maç|karşılaşma)lar(da|ın)?(?![a-zçğıöşü])|tüm (maçlar|karşılaşmalar|müsabakalar)|all (matches|games)|each (match|game)|every (match|game)/i.test(x) && /\d[.,]5/.test(x) && !/kazan|win/i.test(x));
     if(line){
       const t=pasteTokens(line).join(" ");
       const g=t.replace(/\bover\b/g,"ust").replace(/\bunder\b/g,"alt").match(/(?:\b(iy|2y)\b.*?)?(\d+)\.5\s*(ust|alt)/);
       if(g && !/korner|kart|sayi/.test(t)){
         const pre=g[1]==="iy"?"İY ":g[1]==="2y"?"2Y ":"";
-        return pre+g[2]+".5 "+(g[3]==="ust"?"Üst":"Alt");
+        /* "Karşılaşmalar 2.5 Üst Biter: Hayır" -> 2.5 Alt */
+        let up=g[3]==="ust";
+        if(/:\s*(hayır|hayir|no)\s*$/i.test(line.trim()))up=!up;
+        return pre+g[2]+".5 "+(up?"Üst":"Alt");
       }
     }
   }
