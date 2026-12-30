@@ -1357,6 +1357,8 @@ details.new-coupon[open] > summary::after{
 .site-report-name.seka{color:#f43f5e}
 .site-report-name.betgit{color:#eab308}
 .site-report-name.betsat{color:#06b6d4}
+.site-report-name.turkbet{color:#dc2626}
+.site-report-name.superbet{color:#f472b6}
 
 #sofaImportBox{
   opacity:.75;
@@ -2247,6 +2249,8 @@ body.viewer .coupon-tools{display:none !important}
 <option>Sekabet</option>
 <option>Betgit</option>
 <option>Betsat</option>
+<option>Türkbet</option>
+<option>Süperbet</option>
 </select>
 
 <div class="coupon-input-row">
@@ -3424,6 +3428,8 @@ function siteClass(siteName){
   if(siteName==="Sekabet")return "seka";
   if(siteName==="Betgit")return "betgit";
   if(siteName==="Betsat")return "betsat";
+  if(siteName==="Türkbet")return "turkbet";
+  if(siteName==="Süperbet")return "superbet";
   return "site";
 }
 
@@ -3899,7 +3905,9 @@ const siteSelect=document.createElement("select");
   "Yekbet",
   "Sekabet",
   "Betgit",
-  "Betsat"
+  "Betsat",
+  "Türkbet",
+  "Süperbet"
 ]
 
 .forEach(name=>{
@@ -5490,7 +5498,8 @@ function firarSiteColor(name){
     "PusulaBet":"#a855f7","EgeBet":"#14b8a6","RoboBet":"#ef4444",
     "PinBahis":"#86efac","OlaBahis":"#c084fc","MaltCasino":"#f97316",
     "DumanBet":"#84cc16","Yekbet":"#60a5fa","Sekabet":"#f43f5e",
-    "Betgit":"#eab308","Betsat":"#06b6d4"
+    "Betgit":"#eab308","Betsat":"#06b6d4",
+    "Türkbet":"#dc2626","Süperbet":"#f472b6"
   };
   return colors[name]||"#60a5fa";
 }
@@ -5557,7 +5566,9 @@ function pasteDetectSite(text){
     ["PinBahis","pinbahis"],["OlaBahis","olabahis"],
     ["MaltCasino","maltcasino"],["DumanBet","dumanbet"],
     ["Yekbet","yekbet"],["Sekabet","sekabet"],
-    ["Betgit","betgit"],["Betsat","betsat"]
+    ["Betgit","betgit"],["Betsat","betsat"],
+    ["Türkbet","turkbet"],["Türkbet","trkbet"],
+    ["Süperbet","superbet"],["Süperbet","sperbet"]
   ];
 
   for(const [site,key] of sites){
