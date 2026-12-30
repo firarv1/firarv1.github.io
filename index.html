@@ -5332,7 +5332,7 @@ function pasteSmartPick(text,m){
 
   if(raw==="MS 1"){
     /* Listede olmayan gol çizgileri: "Tüm karşılaşmalarda 1. yarı 0.5 üst gol olur" */
-    const line=String(text||"").split(/\r?\n/).find(x=>/(müsabaka|maç|karşılaşma)lar(da|ın)?(?![a-zçğıöşü])|tüm (maçlar|karşılaşmalar|müsabakalar)|all (matches|games)|each (match|game)|every (match|game)/i.test(x) && /\d[.,]5/.test(x) && !/kazan|win/i.test(x));
+    const line=String(text||"").split(/\r?\n/).find(x=>/(müsabaka|maç|karşılaşma)lar(da|ın)?(?![a-zçğıöşü])|her (maç|karşılaşma|müsabaka)|tüm (maçlar|karşılaşmalar|müsabakalar)|all (matches|games)|each (match|game)|every (match|game)/i.test(x) && /\d[.,]5/.test(x) && !/kazan|win/i.test(x));
     if(line){
       const t=pasteTokens(line).join(" ");
       const g=t.replace(/\bover\b/g,"ust").replace(/\bunder\b/g,"alt").match(/(?:\b(iy|2y)\b.*?)?(\d+)\.5\s*(ust|alt)/);
