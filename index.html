@@ -1356,6 +1356,7 @@ details.new-coupon[open] > summary::after{
 
 .site-report-name.seka{color:#f43f5e}
 .site-report-name.betgit{color:#eab308}
+.site-report-name.betsat{color:#06b6d4}
 
 #sofaImportBox{
   opacity:.75;
@@ -2245,6 +2246,7 @@ body.viewer .coupon-tools{display:none !important}
 <option>Yekbet</option>
 <option>Sekabet</option>
 <option>Betgit</option>
+<option>Betsat</option>
 </select>
 
 <div class="coupon-input-row">
@@ -3421,6 +3423,7 @@ function siteClass(siteName){
   if(siteName==="Yekbet")return "yekbet";
   if(siteName==="Sekabet")return "seka";
   if(siteName==="Betgit")return "betgit";
+  if(siteName==="Betsat")return "betsat";
   return "site";
 }
 
@@ -3895,7 +3898,8 @@ const siteSelect=document.createElement("select");
   "DumanBet",
   "Yekbet",
   "Sekabet",
-  "Betgit"
+  "Betgit",
+  "Betsat"
 ]
 
 .forEach(name=>{
@@ -4678,6 +4682,8 @@ function readCouponText(text){
   const lines=String(text||"")
     .split(/\r?\n/)
     .map(x=>x.trim())
+    /* "Yatırıma Özel Oran (Fulham-Arsenal,Aston Villa-Liverpool)" -> parantez içi maç listesi */
+    .map(x=>{const p=x.match(/^[^()]*\(([^()]*[-–][^()]*)\)\s*$/);return p?p[1].trim():x;})
     .filter(Boolean);
 
   const letters=x=>(x.match(/\p{L}/gu)||[]).length;
@@ -4896,6 +4902,7 @@ function pasteWords(name){
     .replace(/[^a-z0-9]+/g," ")
     .trim()
     .split(" ")
+    .map(w=>w==="utd"?"united":w)
     .filter(w=>w && !skip.includes(w));
 }
 
@@ -5198,7 +5205,7 @@ function pastePick(text,m){
   /* "Arsenal, Atalanta ve Torino 1.5 üst gol atar" -> takım golü */
   const teamGoalLine=all.split(/\r?\n/).find(x=>/gol\s+atar/i.test(x) && !/tüm\s+takımlar|her\s+iki/i.test(x));
   if(teamGoalLine && m.home){
-    const g=teamGoalLine.replace(/İ/g,"i").match(/^(.*?)\s+(?:(\d)[.,]5\s*(üst|alt)\s+)?gol\s+atar/i);
+    const g=teamGoalLine.replace(/İ/g,"i").replace(/\s+her\s+biri\b/i,"").match(/^(.*?)\s+(?:(\d)[.,]5\s*(üst|alt)[a-zçğıöşü]*\s+)?gol\s+atar/i);
     if(g){
       const teams=g[1].replace(/^[^\p{L}\d]+/u,"")
         .split(/&|,|\s+ve\s+|\s+and\s+/)
@@ -5483,7 +5490,7 @@ function firarSiteColor(name){
     "PusulaBet":"#a855f7","EgeBet":"#14b8a6","RoboBet":"#ef4444",
     "PinBahis":"#86efac","OlaBahis":"#c084fc","MaltCasino":"#f97316",
     "DumanBet":"#84cc16","Yekbet":"#60a5fa","Sekabet":"#f43f5e",
-    "Betgit":"#eab308"
+    "Betgit":"#eab308","Betsat":"#06b6d4"
   };
   return colors[name]||"#60a5fa";
 }
@@ -5550,7 +5557,7 @@ function pasteDetectSite(text){
     ["PinBahis","pinbahis"],["OlaBahis","olabahis"],
     ["MaltCasino","maltcasino"],["DumanBet","dumanbet"],
     ["Yekbet","yekbet"],["Sekabet","sekabet"],
-    ["Betgit","betgit"]
+    ["Betgit","betgit"],["Betsat","betsat"]
   ];
 
   for(const [site,key] of sites){
