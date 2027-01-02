@@ -2458,7 +2458,30 @@ function getCouponDay(coupon){
   return "";
 }
 
+/* Kuponun maçlarının oynandığı günler ("02.01.2027 21:00" -> "2027-01-02") */
+function couponMatchDays(coupon){
+  const days=[];
+  let noDate=false;
+  (coupon.matches||[]).forEach(m=>{
+    if(m.start){
+      const t=new Date(m.start*1000);
+      days.push(t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"));
+    }else noDate=true;
+  });
+  return {days:[...new Set(days)],noDate:noDate};
+}
+
 function couponMatchesDate(coupon,targetDate){
+  /* Kupon, maçlarının oynandığı günde görünür (dün eklenen bugünkü maçlar bugün çıkar) */
+  const md=couponMatchDays(coupon);
+  if(md.days.length){
+    if(md.days.includes(targetDate))return true;
+    if(!md.noDate)return false;
+  }
+  return couponMatchesDateAdded(coupon,targetDate);
+}
+
+function couponMatchesDateAdded(coupon,targetDate){
   const dayDate=getCouponDay(coupon);
 
   if(dayDate===targetDate){
@@ -2740,6 +2763,7 @@ day:$("viewDate").value||localDate(),
   name:m.name,
   pick:m.pick||"MS 1",
   matchOdd:m.matchOdd||null,
+  ...(m.start?{start:m.start}:{}),
   ...(m.duel?{duel:m.duel}:{})
 })),
 
@@ -3151,6 +3175,8 @@ async function findSofaMatch(match){
             match.redHome=Number(sofaEvent.homeRedCards)||0;
             match.redAway=Number(sofaEvent.awayRedCards)||0;
           }
+          /* Maç saati: kupon maçın oynandığı günde gösterilir */
+          if(sofaEvent.startTimestamp)match.start=sofaEvent.startTimestamp;
 
           event={
   intHomeScore:isBasket ? home.current : (home.normaltime ?? home.current),
@@ -5076,7 +5102,7 @@ async function pasteFindAll(){
           line.textContent="✓ "+m.name+"  →  "+name+" ("+date+")";
           line.style.color="#4ade80";
           if(e.loose){line.style.color="#facc15";line.textContent+="  ← isim farklı, kontrol edin";}
-          results[i]={sofaId:e.id,name:e.duel?e.homeTeam.name+" ⚔ "+e.awayTeam.name:name,date:date,home:m.home,away:m.away,blockPick:m.blockPick,duel:e.duel||null,duelText:m.duel,matchOdd:m.matchOdd||null};
+          results[i]={start:e.startTimestamp||null,sofaId:e.id,name:e.duel?e.homeTeam.name+" ⚔ "+e.awayTeam.name:name,date:date,home:m.home,away:m.away,blockPick:m.blockPick,duel:e.duel||null,duelText:m.duel,matchOdd:m.matchOdd||null};
         }else{
           line.textContent="✗ "+m.name+"  →  SofaScore'da bulunamadı";
           line.style.color="#f87171";
@@ -5172,7 +5198,8 @@ $("pasteAdd").onclick=async()=>{
       name:m.name,
       pick:pick,
       uncertain:pastePickUncertain($("pasteText").value,m,pick),
-      matchOdd:m.matchOdd||null
+      matchOdd:m.matchOdd||null,
+      start:m.start||null
     });
     added++;
   });
@@ -7482,14 +7509,16 @@ async function firarTgCoupon(text){
         source:"duel",
         duel:e.duel,
         name:e.homeTeam.name+" ⚔ "+e.awayTeam.name,
-        pick:pick
+        pick:pick,
+        start:e.startTimestamp||null
       } : {
         id:"sofa_"+e.id,
         sofaId:e.id,
         source:"sofascore",
         name:e.homeTeam.name+" - "+e.awayTeam.name,
         pick:pick,
-        matchOdd:m.matchOdd||null
+        matchOdd:m.matchOdd||null,
+        start:e.startTimestamp||null
       });
       notes.push(e.loose?"loose":"ok");
     }else{
